@@ -76,3 +76,6 @@ test-output
 /release-receipt.json
 /publisher.npmrc
 /publisher-global.npmrc
+
+# Default build directory for direct Cargo commands
+/target/

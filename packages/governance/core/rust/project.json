@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "governance-core-rust",
+  "projectType": "library",
+  "targets": {
+    "cargo-metadata": {
+      "command": "python3 tools/governance-cargo/run.py metadata anarchitects-governance-core",
+      "cache": false,
+      "inputs": ["default", "governanceCargo"],
+      "outputs": []
+    },
+    "cargo-build": {
+      "command": "python3 tools/governance-cargo/run.py build anarchitects-governance-core",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*",
+        "governanceCargo",
+        {
+          "runtime": "python3 tools/governance-cargo/run.py fingerprint"
+        }
+      ],
+      "outputs": ["{projectRoot}/dist/native"]
+    },
+    "cargo-test": {
+      "command": "python3 tools/governance-cargo/run.py test anarchitects-governance-core",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*",
+        "governanceCargo",
+        {
+          "runtime": "python3 tools/governance-cargo/run.py fingerprint"
+        }
+      ],
+      "outputs": []
+    },
+    "cargo-package": {
+      "command": "python3 tools/governance-cargo/run.py package anarchitects-governance-core",
+      "cache": false,
+      "inputs": ["{projectRoot}/**/*", "governanceCargo"],
+      "outputs": ["{projectRoot}/dist/package"]
+    }
+  }
+}

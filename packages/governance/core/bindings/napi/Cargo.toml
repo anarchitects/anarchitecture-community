@@ -1,0 +1,18 @@
+[package]
+name = "anarchitects-governance-core-napi"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anarchitects-governance-core = { path = "../../rust", default-features = false }
+napi = { version = "=3.17.0", default-features = false, features = ["napi10"] }
+napi-derive = "=3.8.0"
+
+[build-dependencies]
+napi-build = "=2.7.0"

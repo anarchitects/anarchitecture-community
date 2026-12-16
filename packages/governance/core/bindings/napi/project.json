@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "governance-core-napi",
+  "projectType": "library",
+  "implicitDependencies": ["governance-core-rust"],
+  "targets": {
+    "cargo-build": {
+      "command": "python3 tools/governance-cargo/run.py build anarchitects-governance-core-napi",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*",
+        "governanceCargo",
+        "^default",
+        {
+          "runtime": "python3 tools/governance-cargo/run.py fingerprint"
+        }
+      ],
+      "dependsOn": ["^cargo-build"],
+      "outputs": ["{projectRoot}/dist/native"]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "anarchitects-governance-core"
+version = "0.0.1"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Portable Anarchitects Governance Core"
+publish = false
+include = ["src/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+
+[features]
+default = []
