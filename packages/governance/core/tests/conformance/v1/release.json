@@ -1,0 +1,10 @@
+{
+  "name": "@anarchitects/governance-core",
+  "version": "0.4.4",
+  "tarball": "https://registry.npmjs.org/@anarchitects/governance-core/-/governance-core-0.4.4.tgz",
+  "integrity": "sha512-XNyEvCRgOiSXbLZgpvxPMxCWVy9BEo1B7RvfxIRghOVs5dUofALyU/tcGh21LXzApgQkO5Wihln7ncLjtMtfEA==",
+  "gitHead": "e73a7b4cbb0dadc1df99de1178656fde2539784a",
+  "tag": "governance-core@0.4.4",
+  "communityRevision": "d812b7634e259ef63a5dc1de68dd595032fea6a8",
+  "pluginsRevision": "3d7e9cd41b382f1345361e0acf994b4224d92125"
+}
