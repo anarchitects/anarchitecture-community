@@ -90,6 +90,15 @@ cannot reuse older validation records. Within an attempt, Nx can transfer and
 restore outputs between workers and reuse completed evidence. Package/fixture
 changes reject old snapshots before executing validation.
 
+Packed validation atoms use Nx Ultracache's `warn` mode. Nx Cloud can report
+undeclared I/O while the declared inputs and outputs govern both the distributed
+execution and the coordinator's replay. In the 16 December 2026 failure the
+recorded file group under `packages/editorjs/html-angular` had different hashes
+for the same CSR build. The runtime snapshot hash matched. Replay missed all
+four cache entries and regenerated the evidence. The audit requires remote
+cache hits and compares the restored bytes. [Distributed build](https://cloud.nx.app/runs/MAbSzyuPwS/task/editorjs-angular-e2e%3Apacked-csr-angular22-reference-build-csr) ·
+[Coordinator replay](https://cloud.nx.app/runs/RYSdRCSgTP/task/editorjs-angular-e2e%3Apacked-csr-angular22-reference-build-csr)
+
 Failed assertions return a nonzero process status: Nx and CI report the atom as
 failed. The packed invocation enables the installed Nx version's supported
 `NX_CACHE_FAILURES=true` setting to retain failed-task outputs as well as passes.

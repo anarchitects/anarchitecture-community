@@ -73,6 +73,9 @@ export const createNodesV2 = [
           targets[`${prefix}${phase}`] = {
             executor: 'nx:run-commands',
             cache: true,
+            // Run-scoped snapshots and evidence must use the same declared
+            // inputs and outputs on the DTE worker and the replay coordinator.
+            ultracache: { mode: 'warn' },
             parallelism: true,
             inputs: [
               ...inputs,
