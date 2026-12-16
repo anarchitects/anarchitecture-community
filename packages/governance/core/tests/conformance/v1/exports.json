@@ -1,0 +1,462 @@
+{
+  "core/adapter/adapter.d.ts": {
+    "values": [
+      "buildGovernanceInventory",
+      "buildGovernanceWorkspace",
+      "buildGovernanceWorkspaceFromAdapterResult",
+      "normalizeGovernanceWorkspace"
+    ],
+    "types": [
+      "GovernanceAuthority",
+      "GovernanceCapability",
+      "GovernanceClassificationInput",
+      "GovernanceConfidence",
+      "GovernanceDiagnostic",
+      "GovernanceDiagnosticCategory",
+      "GovernanceDiagnosticKind",
+      "GovernanceDiagnosticSeverity",
+      "GovernanceEvidence",
+      "GovernanceNodeInput",
+      "GovernanceNodeKind",
+      "GovernanceOwnershipInput",
+      "GovernancePerspective",
+      "GovernanceRelationInput",
+      "GovernanceRelationKind",
+      "GovernanceSource",
+      "GovernanceWorkspaceAdapter",
+      "GovernanceWorkspaceAdapterProbeConfidence",
+      "GovernanceWorkspaceAdapterProbeResult",
+      "GovernanceWorkspaceAdapterResult"
+    ]
+  },
+  "core/ai/ai-analysis.d.ts": {
+    "values": [
+      "buildArchitectureRecommendationsRequest",
+      "buildCognitiveLoadRequest",
+      "buildManagementInsightsAiRequest",
+      "buildOnboardingRequest",
+      "buildPrImpactRequest",
+      "buildRefactoringSuggestionsRequest",
+      "buildRootCauseRequest",
+      "buildScorecardRequest",
+      "buildSmellClustersRequest",
+      "rankTopViolations",
+      "summarizeArchitectureRecommendations",
+      "summarizeCognitiveLoad",
+      "summarizeManagementInsights",
+      "summarizeOnboarding",
+      "summarizePrImpact",
+      "summarizeRefactoringSuggestions",
+      "summarizeRootCause",
+      "summarizeScorecard",
+      "summarizeSmellClusters"
+    ],
+    "types": ["BuildManagementInsightsAiRequestInput"]
+  },
+  "core/ai/ai-context.d.ts": {
+    "values": [
+      "buildCognitiveLoadContext",
+      "buildDriftInterpretationAnalysis",
+      "buildOnboardingContext",
+      "buildPersistentSmellSignals",
+      "buildPrImpactContext",
+      "buildRecommendationsTrendContext",
+      "buildRefactoringSuggestionsContext",
+      "countWorseningDriftSignals",
+      "summarizeDriftInterpretation"
+    ],
+    "types": [
+      "BuildCognitiveLoadContextInput",
+      "BuildOnboardingContextInput",
+      "BuildPersistentSmellSignalsInput",
+      "BuildPrImpactContextInput",
+      "BuildRecommendationsTrendContextInput",
+      "BuildRefactoringSuggestionsContextInput",
+      "DomainCountSummary",
+      "FanoutNodeSummary",
+      "GovernanceCognitiveLoadContext",
+      "GovernanceOnboardingContext",
+      "GovernancePersistentSmellSignal",
+      "GovernancePrImpactContext",
+      "GovernanceRecommendationsTrendContext",
+      "GovernanceRefactoringSuggestionsContext",
+      "HotspotNodeSummary",
+      "LayerCountSummary"
+    ]
+  },
+  "core/ai/ai-payload.d.ts": {
+    "values": [
+      "buildGovernancePayloadTruncationMetadata",
+      "buildScopedDriftRequest",
+      "buildScopedRootCauseRequest",
+      "buildScopedScorecardRequest",
+      "compareGovernanceViolationsForPriority",
+      "scopeGovernanceRelations",
+      "sliceGovernancePayloadItems"
+    ],
+    "types": [
+      "BuildScopedDriftRequestInput",
+      "BuildScopedRootCauseRequestInput",
+      "BuildScopedScorecardRequestInput",
+      "DriftPayloadScope",
+      "GovernancePayloadSliceResult",
+      "GovernancePayloadTruncationMetadata",
+      "RootCausePayloadScope",
+      "ScopedGovernanceAiRequestResult",
+      "ScorecardPayloadScope"
+    ]
+  },
+  "core/ai/ai.d.ts": {
+    "values": [
+      "buildAiDriftHandoffPayload",
+      "buildAiHandoffPayload",
+      "buildAiManagementInsightsHandoffPayload",
+      "buildAiPrImpactHandoffPayload",
+      "buildAiRootCauseHandoffPayload",
+      "buildAiScorecardHandoffPayload"
+    ],
+    "types": ["AiHandoffUseCase", "GovernanceAiHandoffPayload"]
+  },
+  "core/diagnostics/delivery-impact.d.ts": {
+    "values": [
+      "buildDeliveryImpactAssessment",
+      "calculateDeliveryImpact",
+      "summarizeDeliveryImpact"
+    ],
+    "types": [
+      "BuildDeliveryImpactAssessmentInput",
+      "DeliveryImpactAssessment",
+      "DeliveryImpactIndex",
+      "GovernanceAudience",
+      "GovernanceInsight",
+      "GovernanceInsightCategory",
+      "GovernanceInsightDriver"
+    ]
+  },
+  "core/diagnostics/drift.d.ts": {
+    "values": ["buildDriftSummary", "compareSnapshots", "summarizeDrift"],
+    "types": []
+  },
+  "core/diagnostics/exception-runtime.d.ts": {
+    "values": [
+      "applyGovernanceExceptions",
+      "buildGovernanceExceptionReport",
+      "createEmptyGovernanceExceptionReport",
+      "evaluateGovernanceExceptionLifecycle"
+    ],
+    "types": [
+      "ApplyGovernanceExceptionsInput",
+      "GovernanceAppliedFinding",
+      "GovernanceExceptionApplicationResult",
+      "GovernanceExceptionLifecycle",
+      "GovernanceExceptionMatch",
+      "GovernanceSuppressedFinding"
+    ]
+  },
+  "core/diagnostics/exceptions.d.ts": {
+    "values": [
+      "buildGovernanceExceptionScopeKey",
+      "isConformanceExceptionScope",
+      "isPolicyExceptionScope",
+      "normalizeGovernanceException"
+    ],
+    "types": [
+      "GovernanceConformanceExceptionScope",
+      "GovernanceException",
+      "GovernanceExceptionReview",
+      "GovernanceExceptionScope",
+      "GovernanceExceptionSource",
+      "GovernancePolicyExceptionScope"
+    ]
+  },
+  "core/diagnostics/reporting.d.ts": {
+    "values": [],
+    "types": [
+      "GovernanceConformanceReport",
+      "GovernanceDriftReport",
+      "GovernanceReport",
+      "GovernanceReportKind",
+      "GovernanceReportSection",
+      "GovernanceReportSectionKind",
+      "GovernanceReportSeverity"
+    ]
+  },
+  "core/diagnostics/snapshots.d.ts": {
+    "values": ["buildMetricSnapshot", "buildSnapshotDeliveryImpactSummary"],
+    "types": ["GovernanceSnapshotMetadata"]
+  },
+  "core/evaluation/assessment-artifacts.d.ts": {
+    "values": ["buildGovernanceAssessmentArtifacts"],
+    "types": [
+      "BuildGovernanceAssessmentArtifactsInput",
+      "GovernanceAssessmentArtifacts"
+    ]
+  },
+  "core/evaluation/assessment.d.ts": {
+    "values": [
+      "buildGovernanceAssessment",
+      "buildMetricBreakdown",
+      "buildSignalBreakdown",
+      "buildTopIssues",
+      "buildTopSignals",
+      "filterMeasurementsForReportType",
+      "filterSignalsForReportType",
+      "filterViolationsForReportType"
+    ],
+    "types": ["GovernanceAssessmentInput", "GovernanceAssessmentReportType"]
+  },
+  "core/evaluation/built-in-rule-pack.d.ts": {
+    "values": [
+      "CORE_BUILT_IN_RULE_PACK_ID",
+      "coreBuiltInRulePack",
+      "coreBuiltInRulePacks"
+    ],
+    "types": []
+  },
+  "core/evaluation/built-in-rules.d.ts": {
+    "values": [
+      "coreBuiltInPolicyRules",
+      "documentationGapRule",
+      "domainBoundaryRule",
+      "evaluateBuiltInGovernancePolicies",
+      "evaluateCoreBuiltInPolicyViolations",
+      "evaluateGovernancePolicies",
+      "layerBoundaryRule",
+      "missingDomainRule",
+      "missingLayerRule",
+      "ownershipPresenceRule",
+      "projectNameConventionRule",
+      "tagConventionRule"
+    ],
+    "types": []
+  },
+  "core/evaluation/documentation.d.ts": {
+    "values": [
+      "DEFAULT_DOCUMENTATION_PRESENCE_OPTIONS",
+      "getDocumentationPresence",
+      "isGovernanceNodeDocumented",
+      "normalizeDocumentationPresenceOptions",
+      "resolveDocumentationPresenceOptions"
+    ],
+    "types": []
+  },
+  "core/evaluation/health.d.ts": {
+    "values": [
+      "buildGovernanceRecommendations",
+      "buildRecommendations",
+      "calculateGovernanceHealth",
+      "calculateHealthScore"
+    ],
+    "types": ["GovernanceHealthExplainabilityInput", "MetricWeights"]
+  },
+  "core/evaluation/metrics.d.ts": {
+    "values": ["calculateGovernanceMetrics", "calculateMetrics"],
+    "types": ["CalculateGovernanceMetricsInput"]
+  },
+  "core/evaluation/profile.d.ts": {
+    "values": [
+      "DEFAULT_HEALTH_STATUS_THRESHOLDS",
+      "deriveAllowedLayerDependenciesFromLayerOrder",
+      "normalizeGovernanceProfile"
+    ],
+    "types": [
+      "AllowedLayerDependencies",
+      "DocumentationPresenceOptions",
+      "ForbiddenDependencyTypeOptions",
+      "GovernanceDomainBoundaryRuleOptions",
+      "GovernanceLayerBoundaryRuleOptions",
+      "GovernanceNodeOverride",
+      "GovernanceOwnershipPresenceRuleOptions",
+      "GovernanceProfile",
+      "GovernanceRuleConfig",
+      "GovernanceScoringProfile",
+      "MissingDomainOptions",
+      "MissingLayerOptions",
+      "NodeNameConventionOptions",
+      "NodeRootConventionOptions",
+      "NormalizedGovernanceProfile",
+      "ProfileOverrides",
+      "TagConventionOptions"
+    ]
+  },
+  "core/evaluation/rule-engine.d.ts": {
+    "values": ["evaluateRulePack", "evaluateRules"],
+    "types": []
+  },
+  "core/evaluation/rules.d.ts": {
+    "values": ["readGovernancePolicySubjectKind"],
+    "types": [
+      "GovernanceConformanceResult",
+      "GovernanceConformanceStatus",
+      "GovernanceDriftClassification",
+      "GovernanceDriftResult",
+      "GovernanceDriftStatus",
+      "GovernancePolicySubjectKind",
+      "GovernanceRule",
+      "GovernanceRuleApplicability",
+      "GovernanceRuleCategory",
+      "GovernanceRuleContext",
+      "GovernanceRuleExecutionResult",
+      "GovernanceRuleFinding",
+      "GovernanceRuleOutputKind",
+      "GovernanceRulePack",
+      "GovernanceRuleResult",
+      "GovernanceRuleSeverity"
+    ]
+  },
+  "core/evaluation/signal-builders.d.ts": {
+    "values": [
+      "buildGovernanceConformanceSignals",
+      "buildGovernanceGraphSignals",
+      "buildGovernancePolicySignals",
+      "buildGovernanceSignals",
+      "mergeGovernanceSignals"
+    ],
+    "types": [
+      "BuildGovernanceGraphSignalsOptions",
+      "BuildGovernanceSignalsOptions",
+      "GovernanceConformanceFinding",
+      "GovernanceConformanceSnapshot",
+      "GovernanceGraphSnapshot",
+      "GovernanceGraphSnapshotProject",
+      "GovernanceGraphSnapshotRelation"
+    ]
+  },
+  "core/evaluation/signals.d.ts": {
+    "values": [],
+    "types": [
+      "GovernanceConformanceCategory",
+      "GovernanceSignal",
+      "GovernanceSignalCategory",
+      "GovernanceSignalSeverity",
+      "GovernanceSignalSource",
+      "GovernanceSignalType",
+      "KnownGovernanceSignalType"
+    ]
+  },
+  "core/graph/graph-normalization.d.ts": {
+    "values": ["normalizeGovernanceGraph"],
+    "types": []
+  },
+  "core/model/models.d.ts": {
+    "values": [],
+    "types": [
+      "AiAnalysisFinding",
+      "AiAnalysisRequest",
+      "AiAnalysisResult",
+      "CognitiveLoadAssessment",
+      "CognitiveLoadSignal",
+      "DriftSignal",
+      "DriftSignalKind",
+      "DriftSummary",
+      "GovernanceAssessment",
+      "GovernanceAssessmentScope",
+      "GovernanceExceptionFinding",
+      "GovernanceExceptionReport",
+      "GovernanceExceptionStatus",
+      "GovernanceExceptionSummary",
+      "GovernanceExceptionUsage",
+      "GovernanceFinding",
+      "GovernanceMetricFamily",
+      "GovernanceNode",
+      "GovernanceRelation",
+      "GovernanceRuntimeReference",
+      "GovernanceScore",
+      "GovernanceTopIssue",
+      "GovernanceTopSignal",
+      "GovernanceWorkspace",
+      "HealthExplainability",
+      "HealthMetricHotspot",
+      "HealthScore",
+      "HealthStatus",
+      "HealthStatusThresholds",
+      "HealthSubjectHotspot",
+      "KnownGovernanceMetricFamily",
+      "Measurement",
+      "MetricBreakdown",
+      "MetricBreakdownFamily",
+      "MetricBreakdownMeasurement",
+      "MetricSnapshot",
+      "Recommendation",
+      "SignalBreakdown",
+      "SignalBreakdownEntry",
+      "SignalSeverityBreakdownEntry",
+      "SignalTypeBreakdownEntry",
+      "SnapshotComparison",
+      "SnapshotDeliveryImpactDriver",
+      "SnapshotDeliveryImpactIndex",
+      "SnapshotDeliveryImpactIndexDelta",
+      "SnapshotDeliveryImpactSummary",
+      "SnapshotHealth",
+      "SnapshotHealthDelta",
+      "SnapshotMetricDelta",
+      "SnapshotSignalDeltas",
+      "SnapshotSignalSeverityDelta",
+      "SnapshotSignalSourceDelta",
+      "SnapshotSignalTypeDelta",
+      "SnapshotTopIssueDelta",
+      "SnapshotViolation",
+      "Violation"
+    ]
+  },
+  "extensions/capabilities.d.ts": {
+    "values": ["DefaultGovernanceCapabilityRegistry"],
+    "types": ["GovernanceCapabilityRegistry", "GovernanceCapabilityRequirement"]
+  },
+  "extensions/contracts.d.ts": {
+    "values": [],
+    "types": [
+      "GovernanceExtensionDefinition",
+      "GovernanceExtensionExecutionInput",
+      "GovernanceExtensionHost",
+      "GovernanceExtensionHostContext",
+      "GovernanceExtensionRulePack",
+      "GovernanceMetricProvider",
+      "GovernanceMetricProviderInput",
+      "GovernanceRulePackInput",
+      "GovernanceSignalProvider",
+      "GovernanceSignalProviderInput",
+      "GovernanceWorkspaceEnricher",
+      "GovernanceWorkspaceEnricherInput"
+    ]
+  },
+  "extensions/diagnostics.d.ts": {
+    "values": [],
+    "types": [
+      "GovernanceExtensionDiagnostic",
+      "GovernanceExtensionDiagnosticCode",
+      "GovernanceExtensionDiagnosticSeverity"
+    ]
+  },
+  "extensions/model-expansions.d.ts": {
+    "values": [
+      "getGovernanceExtensionModelExpansion",
+      "hasGovernanceExtensionModelExpansion",
+      "listGovernanceExtensionModelExpansions",
+      "withGovernanceExtensionModelExpansion"
+    ],
+    "types": [
+      "GovernanceExtensionContractIssue",
+      "GovernanceExtensionModelExpansion",
+      "GovernanceExtensionModelExpansionCarrier",
+      "GovernanceExtensionModelExpansionMap"
+    ]
+  },
+  "extensions/runtime.d.ts": {
+    "values": [
+      "GovernanceExtensionRegistrationError",
+      "applyGovernanceEnrichers",
+      "collectGovernanceMeasurements",
+      "collectGovernanceSignals",
+      "evaluateGovernanceRulePacks",
+      "registerLoadedGovernanceExtensions",
+      "registerLoadedGovernanceExtensionsWithDiagnostics"
+    ],
+    "types": [
+      "GovernanceExtensionRegistrationResult",
+      "GovernanceExtensionRegistry",
+      "GovernanceLoadedExtension",
+      "RegisterLoadedGovernanceExtensionsOptions"
+    ]
+  }
+}

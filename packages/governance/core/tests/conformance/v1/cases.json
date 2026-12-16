@@ -1,0 +1,1066 @@
+[
+  {
+    "id": "workspace-defaults",
+    "operation": "buildGovernanceWorkspace",
+    "args": [{}],
+    "expected": {
+      "id": "workspace",
+      "name": "workspace",
+      "root": "",
+      "nodes": [],
+      "relations": []
+    }
+  },
+  {
+    "id": "graph-conflicts-and-opaque-evidence",
+    "operation": "buildGovernanceWorkspace",
+    "args": [
+      {
+        "workspaceId": "source",
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "discarded"
+          },
+          {
+            "id": "a"
+          },
+          {
+            "id": "b",
+            "kind": null,
+            "name": null,
+            "confidence": 0,
+            "metadata": {
+              "score": null
+            },
+            "authority": "discovered",
+            "evidence": [
+              {
+                "id": "e",
+                "type": "observation",
+                "reference": "fixture://example"
+              }
+            ],
+            "extensions": {
+              "cap:demo": {
+                "extensionId": "cap:demo",
+                "contractVersion": "1",
+                "data": {
+                  "unknown": [null, 0, false]
+                }
+              }
+            }
+          }
+        ],
+        "relations": [
+          {
+            "sourceNodeId": "b",
+            "targetNodeId": "missing"
+          },
+          {
+            "id": "r",
+            "sourceNodeId": "b",
+            "targetNodeId": "a"
+          },
+          {
+            "id": "r",
+            "sourceNodeId": "a",
+            "targetNodeId": "b"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "id": "source",
+      "name": "workspace",
+      "root": "",
+      "nodes": [
+        {
+          "id": "b",
+          "kind": "unknown",
+          "tags": [],
+          "metadata": {
+            "score": null
+          },
+          "name": null,
+          "evidence": [
+            {
+              "id": "e",
+              "type": "observation",
+              "reference": "fixture://example"
+            }
+          ],
+          "authority": "discovered",
+          "confidence": 0,
+          "extensions": {
+            "cap:demo": {
+              "extensionId": "cap:demo",
+              "contractVersion": "1",
+              "data": {
+                "unknown": [null, 0, false]
+              }
+            }
+          }
+        },
+        {
+          "id": "a",
+          "kind": "unknown",
+          "tags": [],
+          "metadata": {}
+        }
+      ],
+      "relations": [
+        {
+          "id": "canonical:b->missing:unknown:0",
+          "sourceNodeId": "b",
+          "targetNodeId": "missing",
+          "kind": "unknown",
+          "metadata": {}
+        },
+        {
+          "id": "r",
+          "sourceNodeId": "a",
+          "targetNodeId": "b",
+          "kind": "unknown",
+          "metadata": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "profile-defaults",
+    "operation": "normalizeGovernanceProfile",
+    "args": [
+      {
+        "name": "reference",
+        "layers": ["ui", "domain"],
+        "allowedDomainDependencies": {
+          "sales": []
+        },
+        "ownership": {
+          "required": true
+        },
+        "health": {
+          "statusThresholds": {
+            "goodMinScore": 80,
+            "warningMinScore": 60
+          }
+        },
+        "metrics": {}
+      }
+    ],
+    "expected": {
+      "name": "reference",
+      "rules": {
+        "domain-boundary": {
+          "enabled": true,
+          "severity": "error",
+          "options": {
+            "allowedDependencies": {
+              "sales": []
+            }
+          }
+        },
+        "layer-boundary": {
+          "enabled": true,
+          "severity": "warning",
+          "options": {
+            "allowedDependencies": {
+              "ui": ["ui", "domain"],
+              "domain": ["domain"]
+            },
+            "layers": ["ui", "domain"],
+            "usesExplicitDependencies": false
+          }
+        },
+        "ownership-presence": {
+          "enabled": true,
+          "severity": "warning",
+          "options": {
+            "required": true
+          }
+        },
+        "documentation-gap": {
+          "enabled": true,
+          "severity": "warning",
+          "options": {
+            "metadataKeys": ["documentation"],
+            "requireAny": true
+          }
+        }
+      },
+      "scoring": {
+        "statusThresholds": {
+          "goodMinScore": 80,
+          "warningMinScore": 60
+        },
+        "metricWeights": {}
+      },
+      "exceptions": [],
+      "nodeOverrides": {}
+    }
+  },
+  {
+    "id": "built-in-policy-findings",
+    "operation": "evaluateGovernancePolicies",
+    "args": [
+      {
+        "id": "core",
+        "name": "Core",
+        "root": ".",
+        "nodes": [
+          {
+            "id": "one",
+            "name": "One",
+            "kind": "project",
+            "tags": [],
+            "metadata": {
+              "governance": {
+                "kind": "asset"
+              }
+            }
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "reference",
+        "layers": ["ui", "domain"],
+        "allowedDomainDependencies": {
+          "sales": []
+        },
+        "ownership": {
+          "required": true
+        },
+        "health": {
+          "statusThresholds": {
+            "goodMinScore": 80,
+            "warningMinScore": 60
+          }
+        },
+        "metrics": {}
+      }
+    ],
+    "expected": [
+      {
+        "id": "one:ownership-presence",
+        "ruleId": "ownership-presence",
+        "subjectId": "one",
+        "severity": "warning",
+        "category": "ownership",
+        "message": "Node One has no canonical ownership metadata or configuration.",
+        "reference": {
+          "nodeId": "one"
+        },
+        "recommendation": "Add canonical ownership metadata or configuration for the node."
+      },
+      {
+        "id": "one:documentation-gap",
+        "ruleId": "documentation-gap",
+        "subjectId": "one",
+        "severity": "warning",
+        "category": "documentation",
+        "message": "Missing documentation metadata for node One.",
+        "reference": {
+          "nodeId": "one"
+        },
+        "details": {
+          "metadataKeys": ["documentation"],
+          "requireAny": true,
+          "matchedMetadataKeys": []
+        },
+        "recommendation": "Populate the configured documentation metadata on the node."
+      }
+    ]
+  },
+  {
+    "id": "rounded-weighted-health",
+    "operation": "calculateGovernanceHealth",
+    "args": [
+      [
+        {
+          "id": "alpha",
+          "name": "alpha",
+          "family": "architecture",
+          "value": 70,
+          "score": 70,
+          "maxScore": 100,
+          "unit": "score"
+        },
+        {
+          "id": "beta",
+          "name": "beta",
+          "family": "architecture",
+          "value": 71,
+          "score": 71,
+          "maxScore": 100,
+          "unit": "score"
+        }
+      ],
+      {
+        "alpha": 1,
+        "beta": 1
+      }
+    ],
+    "expected": {
+      "score": 71,
+      "status": "warning",
+      "grade": "C",
+      "hotspots": [],
+      "metricHotspots": [],
+      "subjectHotspots": [],
+      "explainability": {
+        "summary": "Warning health at 71. Weakest metrics are alpha, beta. No dominant issue types were detected.",
+        "statusReason": "Score 71 is below the good threshold (85) but at or above the warning threshold (70).",
+        "weakestMetrics": [
+          {
+            "id": "alpha",
+            "name": "alpha",
+            "score": 70
+          },
+          {
+            "id": "beta",
+            "name": "beta",
+            "score": 71
+          }
+        ],
+        "dominantIssues": []
+      }
+    }
+  },
+  {
+    "id": "assessment-and-metrics",
+    "operation": "buildGovernanceAssessmentArtifacts",
+    "args": [
+      {
+        "profile": {
+          "name": "reference",
+          "layers": ["ui", "domain"],
+          "allowedDomainDependencies": {
+            "sales": []
+          },
+          "ownership": {
+            "required": true
+          },
+          "health": {
+            "statusThresholds": {
+              "goodMinScore": 80,
+              "warningMinScore": 60
+            }
+          },
+          "metrics": {}
+        },
+        "workspaceAdapterResult": {
+          "nodes": []
+        },
+        "graphSnapshot": {
+          "extractedAt": "2025-02-01T10:00:00.000Z",
+          "nodes": [],
+          "relations": []
+        }
+      }
+    ],
+    "expected": {
+      "workspace": {
+        "id": "workspace",
+        "name": "workspace",
+        "root": "",
+        "nodes": [],
+        "relations": []
+      },
+      "assessment": {
+        "workspace": {
+          "id": "workspace",
+          "name": "workspace",
+          "root": "",
+          "nodes": [],
+          "relations": []
+        },
+        "profile": "reference",
+        "warnings": [],
+        "exceptions": {
+          "summary": {
+            "declaredCount": 0,
+            "matchedCount": 0,
+            "suppressedPolicyViolationCount": 0,
+            "suppressedConformanceFindingCount": 0,
+            "unusedExceptionCount": 0,
+            "activeExceptionCount": 0,
+            "staleExceptionCount": 0,
+            "expiredExceptionCount": 0,
+            "reactivatedPolicyViolationCount": 0,
+            "reactivatedConformanceFindingCount": 0
+          },
+          "used": [],
+          "unused": [],
+          "suppressedFindings": [],
+          "reactivatedFindings": []
+        },
+        "violations": [],
+        "signals": [],
+        "measurements": [
+          {
+            "id": "architectural-entropy",
+            "name": "Architectural Entropy",
+            "family": "architecture",
+            "value": 0,
+            "score": 100,
+            "maxScore": 100,
+            "unit": "ratio",
+            "metadata": {
+              "nodeCount": 1,
+              "dependencyRelationCount": 0,
+              "crossDomainPenaltyWeight": 0
+            }
+          },
+          {
+            "id": "dependency-complexity",
+            "name": "Dependency Complexity",
+            "family": "architecture",
+            "value": 0,
+            "score": 100,
+            "maxScore": 100,
+            "unit": "ratio",
+            "metadata": {
+              "nodeCount": 1,
+              "dependencyRelationCount": 0
+            }
+          },
+          {
+            "id": "domain-integrity",
+            "name": "Domain Integrity",
+            "family": "boundaries",
+            "value": 0,
+            "score": 100,
+            "maxScore": 100,
+            "unit": "ratio",
+            "metadata": {
+              "dependencyRelationCount": 0,
+              "violatingRelationWeight": 0
+            }
+          },
+          {
+            "id": "ownership-coverage",
+            "name": "Ownership Coverage",
+            "family": "ownership",
+            "value": 0,
+            "score": 0,
+            "maxScore": 100,
+            "unit": "ratio",
+            "metadata": {
+              "nodeCount": 1,
+              "ownedNodeCount": 0
+            }
+          },
+          {
+            "id": "documentation-completeness",
+            "name": "Documentation Completeness",
+            "family": "documentation",
+            "value": 0,
+            "score": 0,
+            "maxScore": 100,
+            "unit": "ratio",
+            "metadata": {
+              "nodeCount": 1,
+              "documentedNodeCount": 0
+            }
+          },
+          {
+            "id": "layer-integrity",
+            "name": "Layer Integrity",
+            "family": "boundaries",
+            "value": 0,
+            "score": 100,
+            "maxScore": 100,
+            "unit": "ratio",
+            "metadata": {
+              "dependencyRelationCount": 0,
+              "violatingRelationWeight": 0
+            }
+          }
+        ],
+        "signalBreakdown": {
+          "total": 0,
+          "bySource": [
+            {
+              "source": "graph",
+              "count": 0
+            },
+            {
+              "source": "conformance",
+              "count": 0
+            },
+            {
+              "source": "policy",
+              "count": 0
+            },
+            {
+              "source": "extension",
+              "count": 0
+            }
+          ],
+          "byType": [],
+          "bySeverity": [
+            {
+              "severity": "info",
+              "count": 0
+            },
+            {
+              "severity": "warning",
+              "count": 0
+            },
+            {
+              "severity": "error",
+              "count": 0
+            }
+          ]
+        },
+        "metricBreakdown": {
+          "families": [
+            {
+              "family": "architecture",
+              "score": 100,
+              "measurements": [
+                {
+                  "id": "architectural-entropy",
+                  "name": "Architectural Entropy",
+                  "score": 100
+                },
+                {
+                  "id": "dependency-complexity",
+                  "name": "Dependency Complexity",
+                  "score": 100
+                }
+              ]
+            },
+            {
+              "family": "boundaries",
+              "score": 100,
+              "measurements": [
+                {
+                  "id": "domain-integrity",
+                  "name": "Domain Integrity",
+                  "score": 100
+                },
+                {
+                  "id": "layer-integrity",
+                  "name": "Layer Integrity",
+                  "score": 100
+                }
+              ]
+            },
+            {
+              "family": "ownership",
+              "score": 0,
+              "measurements": [
+                {
+                  "id": "ownership-coverage",
+                  "name": "Ownership Coverage",
+                  "score": 0
+                }
+              ]
+            },
+            {
+              "family": "documentation",
+              "score": 0,
+              "measurements": [
+                {
+                  "id": "documentation-completeness",
+                  "name": "Documentation Completeness",
+                  "score": 0
+                }
+              ]
+            }
+          ]
+        },
+        "topIssues": [],
+        "health": {
+          "score": 67,
+          "status": "warning",
+          "grade": "D",
+          "hotspots": ["Documentation Completeness", "Ownership Coverage"],
+          "metricHotspots": [
+            {
+              "id": "documentation-completeness",
+              "name": "Documentation Completeness",
+              "score": 0
+            },
+            {
+              "id": "ownership-coverage",
+              "name": "Ownership Coverage",
+              "score": 0
+            }
+          ],
+          "subjectHotspots": [],
+          "explainability": {
+            "summary": "Warning health at 67. Weakest metrics are Documentation Completeness, Ownership Coverage. No dominant issue types were detected.",
+            "statusReason": "Score 67 is below the good threshold (80) but at or above the warning threshold (60).",
+            "weakestMetrics": [
+              {
+                "id": "documentation-completeness",
+                "name": "Documentation Completeness",
+                "score": 0
+              },
+              {
+                "id": "ownership-coverage",
+                "name": "Ownership Coverage",
+                "score": 0
+              }
+            ],
+            "dominantIssues": []
+          }
+        },
+        "recommendations": []
+      },
+      "violations": [],
+      "signals": [],
+      "measurements": [
+        {
+          "id": "architectural-entropy",
+          "name": "Architectural Entropy",
+          "family": "architecture",
+          "value": 0,
+          "score": 100,
+          "maxScore": 100,
+          "unit": "ratio",
+          "metadata": {
+            "nodeCount": 1,
+            "dependencyRelationCount": 0,
+            "crossDomainPenaltyWeight": 0
+          }
+        },
+        {
+          "id": "dependency-complexity",
+          "name": "Dependency Complexity",
+          "family": "architecture",
+          "value": 0,
+          "score": 100,
+          "maxScore": 100,
+          "unit": "ratio",
+          "metadata": {
+            "nodeCount": 1,
+            "dependencyRelationCount": 0
+          }
+        },
+        {
+          "id": "domain-integrity",
+          "name": "Domain Integrity",
+          "family": "boundaries",
+          "value": 0,
+          "score": 100,
+          "maxScore": 100,
+          "unit": "ratio",
+          "metadata": {
+            "dependencyRelationCount": 0,
+            "violatingRelationWeight": 0
+          }
+        },
+        {
+          "id": "ownership-coverage",
+          "name": "Ownership Coverage",
+          "family": "ownership",
+          "value": 0,
+          "score": 0,
+          "maxScore": 100,
+          "unit": "ratio",
+          "metadata": {
+            "nodeCount": 1,
+            "ownedNodeCount": 0
+          }
+        },
+        {
+          "id": "documentation-completeness",
+          "name": "Documentation Completeness",
+          "family": "documentation",
+          "value": 0,
+          "score": 0,
+          "maxScore": 100,
+          "unit": "ratio",
+          "metadata": {
+            "nodeCount": 1,
+            "documentedNodeCount": 0
+          }
+        },
+        {
+          "id": "layer-integrity",
+          "name": "Layer Integrity",
+          "family": "boundaries",
+          "value": 0,
+          "score": 100,
+          "maxScore": 100,
+          "unit": "ratio",
+          "metadata": {
+            "dependencyRelationCount": 0,
+            "violatingRelationWeight": 0
+          }
+        }
+      ],
+      "recommendations": [],
+      "exceptionApplication": {
+        "declaredExceptions": [],
+        "exceptionStatuses": {},
+        "policyViolations": [],
+        "conformanceFindings": [],
+        "activePolicyViolations": [],
+        "suppressedPolicyViolations": [],
+        "reactivatedPolicyViolations": [],
+        "activeConformanceFindings": [],
+        "suppressedConformanceFindings": [],
+        "reactivatedConformanceFindings": []
+      },
+      "extensionDiagnostics": [],
+      "capabilities": [],
+      "diagnostics": []
+    }
+  },
+  {
+    "id": "assessment-missing-input",
+    "operation": "buildGovernanceAssessmentArtifacts",
+    "args": [
+      {
+        "profile": {
+          "name": "reference",
+          "layers": ["ui", "domain"],
+          "allowedDomainDependencies": {
+            "sales": []
+          },
+          "ownership": {
+            "required": true
+          },
+          "health": {
+            "statusThresholds": {
+              "goodMinScore": 80,
+              "warningMinScore": 60
+            }
+          },
+          "metrics": {}
+        }
+      }
+    ],
+    "error": {
+      "name": "Error",
+      "message": "buildGovernanceAssessmentArtifacts requires either workspace or workspaceAdapterResult."
+    }
+  },
+  {
+    "id": "conformance-invalid-time",
+    "operation": "buildGovernanceConformanceSignals",
+    "args": [
+      {
+        "extractedAt": "invalid",
+        "findings": [
+          {
+            "ruleId": "source-match",
+            "nodeId": "widget",
+            "relatedNodeIds": ["z", "a", "z"],
+            "relatedRelationIds": [],
+            "category": "compliance",
+            "severity": "warning",
+            "message": "Mismatch",
+            "metadata": {
+              "z": 2,
+              "a": 1
+            }
+          }
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "id": "signal-f571129213a8",
+        "type": "conformance-violation",
+        "nodeId": "widget",
+        "relatedNodeIds": ["a", "z"],
+        "severity": "warning",
+        "category": "compliance",
+        "message": "Mismatch",
+        "metadata": {
+          "a": 1,
+          "ruleId": "source-match",
+          "z": 2
+        },
+        "source": "conformance",
+        "createdAt": "1970-01-01T00:00:00.000Z"
+      }
+    ],
+    "signalIdentityUtf8": "{\"type\":\"conformance-violation\",\"nodeId\":\"widget\",\"relatedNodeIds\":[\"a\",\"z\"],\"relatedRelationIds\":[],\"severity\":\"warning\",\"category\":\"compliance\",\"message\":\"Mismatch\",\"metadata\":{\"a\":1,\"ruleId\":\"source-match\",\"z\":2},\"source\":\"conformance\",\"createdAt\":\"1970-01-01T00:00:00.000Z\"}"
+  },
+  {
+    "id": "policy-signal-identity-and-offset",
+    "operation": "buildGovernancePolicySignals",
+    "args": [
+      [
+        {
+          "id": "v",
+          "ruleId": "ownership-presence",
+          "severity": "warning",
+          "category": "ownership",
+          "message": "Owner “é” missing",
+          "reference": {
+            "nodeId": " n ",
+            "relatedNodeIds": ["z", "a", "z"]
+          }
+        }
+      ],
+      {
+        "createdAt": "2025-02-01T12:00:00+02:00"
+      }
+    ],
+    "signalIdentityUtf8": "\"ownership-presence|n||a,n,z||Owner “é” missing\"",
+    "expected": [
+      {
+        "id": "signal-25a30ec1e583",
+        "type": "ownership-gap",
+        "nodeId": "n",
+        "relatedNodeIds": ["a", "n", "z"],
+        "severity": "warning",
+        "category": "ownership",
+        "message": "Owner “é” missing",
+        "metadata": {
+          "ruleId": "ownership-presence"
+        },
+        "source": "policy",
+        "createdAt": "2025-02-01T10:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "snapshot-drift",
+    "operation": "compareSnapshots",
+    "args": [
+      {
+        "timestamp": "2025-02-01T10:00:00.000Z",
+        "repo": "example",
+        "branch": "main",
+        "commitSha": "a",
+        "pluginVersion": "v",
+        "metricSchemaVersion": "1",
+        "metrics": {
+          "score": 1.75
+        },
+        "scores": {
+          "workspaceHealth": 75
+        },
+        "violations": []
+      },
+      {
+        "timestamp": "2025-02-01T10:00:00.000Z",
+        "repo": "example",
+        "branch": "main",
+        "commitSha": "b",
+        "pluginVersion": "v",
+        "metricSchemaVersion": "1",
+        "metrics": {
+          "score": 1.25
+        },
+        "scores": {
+          "workspaceHealth": 70
+        },
+        "violations": []
+      }
+    ],
+    "expected": {
+      "baseline": {
+        "timestamp": "2025-02-01T10:00:00.000Z",
+        "repo": "example",
+        "branch": "main",
+        "commitSha": "a",
+        "pluginVersion": "v",
+        "metricSchemaVersion": "1",
+        "metrics": {
+          "score": 1.75
+        },
+        "scores": {
+          "workspaceHealth": 75
+        },
+        "violations": []
+      },
+      "current": {
+        "timestamp": "2025-02-01T10:00:00.000Z",
+        "repo": "example",
+        "branch": "main",
+        "commitSha": "b",
+        "pluginVersion": "v",
+        "metricSchemaVersion": "1",
+        "metrics": {
+          "score": 1.25
+        },
+        "scores": {
+          "workspaceHealth": 70
+        },
+        "violations": []
+      },
+      "metricDeltas": [
+        {
+          "id": "score",
+          "baseline": 1.75,
+          "current": 1.25,
+          "delta": -0.5
+        }
+      ],
+      "scoreDeltas": [
+        {
+          "id": "workspaceHealth",
+          "baseline": 75,
+          "current": 70,
+          "delta": -5
+        }
+      ],
+      "newViolations": [],
+      "resolvedViolations": []
+    }
+  },
+  {
+    "id": "extension-dispatch-order",
+    "operation": "registeredRulePacks",
+    "args": [["rules:z", "rules:a"], false],
+    "expected": [
+      {
+        "id": "rules:z/finding",
+        "ruleId": "custom",
+        "category": "architecture",
+        "severity": "warning",
+        "message": "rules:z",
+        "sourcePluginId": "rules:z"
+      },
+      {
+        "id": "rules:a/finding",
+        "ruleId": "custom",
+        "category": "architecture",
+        "severity": "warning",
+        "message": "rules:a",
+        "sourcePluginId": "rules:a"
+      }
+    ]
+  },
+  {
+    "id": "extension-callback-rejection",
+    "operation": "registeredRulePacks",
+    "args": [["rules:z"], true],
+    "error": {
+      "name": "RangeError",
+      "message": "reference rule failed"
+    }
+  },
+  {
+    "id": "duplicate-extension-diagnostics",
+    "operation": "registeredRulePacks",
+    "args": [["rules:a", "rules:a"], false],
+    "error": {
+      "name": "GovernanceExtensionRegistrationError",
+      "message": "Duplicate governance extension id \"rules:a\" was found in \"rules:a\" and \"rules:a\".",
+      "diagnostics": [
+        {
+          "code": "governance.extension.duplicate_id",
+          "severity": "error",
+          "message": "Duplicate governance extension id \"rules:a\" was found in \"rules:a\" and \"rules:a\".",
+          "packageName": "rules:a",
+          "moduleSpecifier": "rules:a",
+          "extensionId": "rules:a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ai-handoff",
+    "operation": "buildAiHandoffPayload",
+    "args": [
+      "root-cause",
+      {
+        "request": {
+          "affected": ["one"]
+        },
+        "analysis": {
+          "summary": "Known facts only"
+        },
+        "metadata": {
+          "unknown": null
+        },
+        "payloadScope": {
+          "total": 2,
+          "selected": 1
+        }
+      }
+    ],
+    "expected": {
+      "useCase": "root-cause",
+      "request": {
+        "affected": ["one"]
+      },
+      "analysis": {
+        "summary": "Known facts only"
+      },
+      "payloadScope": {
+        "total": 2,
+        "selected": 1
+      },
+      "metadata": {
+        "unknown": null
+      }
+    }
+  },
+  {
+    "id": "ai-invalid-request-kind",
+    "operation": "buildScopedRootCauseRequest",
+    "args": [
+      {
+        "request": {
+          "kind": "scorecard",
+          "profile": "reference",
+          "generatedAt": "2025-02-01T10:00:00.000Z",
+          "inputs": {}
+        }
+      }
+    ],
+    "error": {
+      "name": "Error",
+      "message": "Expected an AI analysis request of kind \"root-cause\", received \"scorecard\"."
+    }
+  },
+  {
+    "id": "capability-order",
+    "operation": "listCapabilities",
+    "args": [
+      [
+        {
+          "id": "source:z"
+        },
+        {
+          "id": "source:a",
+          "data": {
+            "available": false
+          }
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "id": "source:z"
+      },
+      {
+        "id": "source:a",
+        "data": {
+          "available": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "duplicate-capability",
+    "operation": "listCapabilities",
+    "args": [
+      [
+        {
+          "id": "source:z"
+        },
+        {
+          "id": "source:z"
+        }
+      ]
+    ],
+    "error": {
+      "name": "Error",
+      "message": "Duplicate governance capability id \"source:z\" is not allowed."
+    }
+  }
+]
