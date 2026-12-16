@@ -1,0 +1,92 @@
+# Governance Core Cargo workspace
+
+Cargo resolves, compiles, tests and packages the native library from the
+repository root. The private Node-API adapter links that library. Nx tracks
+those projects and their relationship to the existing npm build.
+
+| Nx project             | Project root under `packages/governance/core` | Identity and output                                                                                                           |
+| ---------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `governance-core-rust` | `rust`                                        | Cargo candidate `anarchitects-governance-core`; release rlib in `dist/native/` and versioned crate archive in `dist/package/` |
+| `governance-core-napi` | `bindings/napi`                               | Private `anarchitects-governance-core-napi`; loadable `dist/native/governance-core.node`                                      |
+| `governance-core`      | `.`                                           | Existing `@anarchitects/governance-core@0.4.4`; JavaScript and declarations in `dist/`                                        |
+
+The crate name returned 404 from crates.io on 16 December 2026. Recheck
+availability before publication. Each Cargo manifest disables publication.
+The native library exposes the existing built-in rule pack ID. Its private
+binding reads that constant and the npm smoke target compares it with the
+built TypeScript export. The npm package continues to ship its TypeScript
+implementation. The [compatibility baseline](core-0.4.4-reference.md)
+defines the behavior for the semantic port.
+
+## Local development
+
+Use Rust and Cargo 1.100.1. Workspace defaults select only the native library.
+Its default feature set is empty. The private binding pins Node-API v10.
+For a first workspace build, fetch the locked dependencies. Subsequent
+commands below run offline. The native crate's own consumer example uses
+only the standard library. [Rust crate README](../../packages/governance/core/rust/README.md)
+
+```sh
+cargo fetch --locked
+cargo metadata --frozen --format-version 1
+cargo build --frozen
+cargo test --frozen
+cargo package --frozen -p anarchitects-governance-core
+```
+
+Local changes require `--allow-dirty` for a development archive. Cargo
+verifies the packaged crate by compiling it. Dev and release builds disable
+incremental compilation, tests inherit the dev profile, and the release
+profile uses optimization level 3.
+
+The Nx development lane uses Apple Silicon macOS, the macOS SDK, Python
+3.11+ and the pinned Rust toolchain. The Node smoke check was exercised on
+Node 24.24.0 with the repository's Yarn install. Run from the repository root.
+
+```sh
+export NX_NO_CLOUD=true
+yarn nx run governance-core-rust:cargo-metadata
+yarn nx run-many -p governance-core-rust,governance-core \
+  -t cargo-test,cargo-package,test-native-binding --parallel=3
+```
+
+`test-native-binding` requires the ordinary npm build and the private
+`cargo-build`, which requires the native `cargo-build`. Ordinary npm builds
+and consumer tests retain their existing prerequisites. The two build targets
+materialize only their release libraries. Each Cargo invocation owns a
+temporary target directory and Cargo home, shares downloaded registry archives
+and removes its scratch directory on exit. Package and metadata targets run
+fresh to report the current Git provenance and resolution paths.
+
+## Verification and CI
+
+On 16 December 2026 the following checks ran locally on
+`aarch64-apple-darwin` with macOS 27.2.1 and SDK 27.3.
+
+- Cargo built and tested the native crate and verified its archive. A fresh
+  Cargo application ran the archived README example with Node, npm and Nx
+  absent from its executable path. It printed `core`.
+- Nx retained the npm project's 36 existing target names. A Rust source change
+  selected 10 projects, including the binding, npm project and all seven
+  previous direct dependents. Binding-only and npm-only changes selected nine
+  and eight respectively. Changes to `Cargo.toml`, `Cargo.lock` and
+  `rust-toolchain.toml` selected all ten. Replay selection with
+  `yarn nx show projects --affected --files=Cargo.lock --json`.
+- With three local task slots, the build, test and package tasks used separate
+  directories. Moving both native outputs aside and rerunning
+  `test-native-binding` restored the rlib and addon byte-for-byte from local
+  cache and exercised the restored addon against npm.
+- Individual edits to the lockfile, workspace release profile, crate features
+  and toolchain manifest invalidated both compiled tasks. An alternate local
+  tool path and SDK identity also forced both tasks to execute. The cache
+  fingerprint includes the checkout, Cargo, rustc, host, sysroot, compiler,
+  linker and SDK. Returning to the original inputs restored both artifacts.
+
+Community's workspace CI runs graph-selected lint, test, build and typecheck
+on Ubuntu. The native targets have distinct names and the qualified local
+lane is opt-in. The distributed Editor.js job has its own execution identity
+and workload. Hosted native verification, remote cache restoration, DTE
+equivalence and additional host lanes remain outstanding. Before enabling
+them, qualify the actual runner, frozen dependency cache, disjoint outputs,
+failure propagation and checked-out SHA attribution under the repository's
+[CI contract](../main-branch-protection.md).

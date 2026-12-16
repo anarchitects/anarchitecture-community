@@ -3,6 +3,14 @@
   "analytics": true,
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "governanceCargo": [
+      "{workspaceRoot}/Cargo.toml",
+      "{workspaceRoot}/Cargo.lock",
+      "{workspaceRoot}/rust-toolchain.toml",
+      "{workspaceRoot}/tools/governance-cargo/run.py",
+      "{workspaceRoot}/packages/governance/core/rust/Cargo.toml",
+      "{workspaceRoot}/packages/governance/core/bindings/napi/Cargo.toml"
+    ],
     "editorjsBrowser": [
       "{workspaceRoot}/packages/editorjs/html-angular/tools/packed/browser-identity.mjs",
       "{workspaceRoot}/packages/editorjs/html-angular/tools/packed/artifacts.mjs",
