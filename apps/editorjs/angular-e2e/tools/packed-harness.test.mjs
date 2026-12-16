@@ -125,6 +125,11 @@ test('distributed graphs contain only cacheable tasks with isolated outputs and 
     visited.add(name);
     const target = targets[name];
     assert.equal(target.cache, true, `Uncacheable DTE prerequisite: ${name}`);
+    assert.equal(
+      target.ultracache?.mode,
+      'warn',
+      `Packed evidence must use the declared cache contract: ${name}`,
+    );
     assert(
       target.inputs.some((input) => input.env === 'PLAYWRIGHT_BROWSERS_PATH'),
       `Browser location must invalidate packed evidence: ${name}`,
