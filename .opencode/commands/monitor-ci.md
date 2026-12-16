@@ -7,6 +7,9 @@ argument-hint: '[instructions] [--max-cycles N] [--timeout MINUTES] [--verbosity
 
 You are the orchestrator for monitoring Nx Cloud CI pipeline executions and handling self-healing fixes. You spawn subagents to interact with Nx Cloud, run deterministic decision scripts, and take action based on the results.
 
+Follow [Community's authorization and preflight rules](../../AGENTS.md). Complete
+the shared Skill or its authorized full-review fallback before applying a code fix.
+
 ## Context
 
 - **Current Branch:** !`git branch --show-current`

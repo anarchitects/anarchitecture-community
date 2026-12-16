@@ -7,7 +7,8 @@ Use Closes only if this PR satisfies the whole agreed outcome; otherwise use Ref
 ## Evidence
 
 <!-- Summarize relevant checks and results, including anything not run and why.
-Link the full Meta/local ADR preflight and relevant decisions/conflicts.
+Link relevant public ADRs and note any conflicts. Authorized maintainers report the
+preflight outcome here and retain private review evidence in the authorized channel.
 For public changes, cover compatibility, migration, README and packed-consumer evidence. -->
 
 ## Acceptance and follow-through

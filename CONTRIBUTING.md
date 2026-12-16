@@ -70,7 +70,13 @@ items as described in the [planning migration](docs/sdlc-planning-migration-717.
 
 ## Architecture preflight
 
-Before generating or editing code, configuration, templates, examples or tests,
+External contributors can submit issues and PRs using the public repository ADRs
+and guides. Authorized maintainers follow the [shared Skill and full-review procedure](AGENTS.md#invoke-the-shared-architecture-preflight)
+and complete the private part of the review. In public issues and PRs, report
+the outcome and any public decisions that affect the contribution. Keep private
+governance material and review evidence in the authorized maintainer channel.
+
+Before generating or editing code, configuration, templates, examples or tests, maintainers
 enumerate and read **all** [Meta ADRs](https://github.com/anarchitects/anarchitecture-meta/tree/main/adr)
 and all repository ADRs, including [docs/adr](docs/adr/) and any other ADR location.
 Read every status, apply accepted decisions and relevant engineering guides,

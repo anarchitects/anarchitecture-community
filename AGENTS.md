@@ -1,3 +1,25 @@
+## Invoke the shared architecture preflight
+
+Before work covered by the requirements below or by the
+[contributor preflight](CONTRIBUTING.md#architecture-preflight),
+invoke the centrally installed `anarchitects-architecture-preflight` Skill.
+Verify the installed bundle against the approved immutable revision using Meta's
+installation procedure. For clients verified to support user-level discovery, the entry point is
+`~/.agents/skills/anarchitects-architecture-preflight/SKILL.md`.
+
+Community requires complete review of Meta and local ADRs and relevant guides.
+Apply the Skill together with the local rules below, including the
+[Governance package boundaries](docs/governance-boundary-contributor-guide.md).
+Selective review requires a separately reviewed and explicitly accepted transition
+for this scope. If the Skill is unavailable, incompatible, or lacks authorization
+for the requested mode, follow the authorized complete-review procedure below.
+If a mandatory check fails or cannot be completed, report the conflict or missing
+evidence to the maintainer and stop the work that depends on it.
+
+External contributors can use the public ADRs and [contributor guide](CONTRIBUTING.md).
+Authorized maintainers complete and validate private governance checks. Keep
+private sources, the Skill implementation and review evidence out of public artifacts.
+
 ## Mandatory architecture decision preflight for every AI agent
 
 **Before generating or editing any code**, including scaffolding, templates, tests, migration scripts and examples, enumerate and read **all ADRs** in both `anarchitects/anarchitecture-meta/adr/**` and **all ADRs in this repository** (`adr/**`, `docs/adr/**` and any other ADR locations). Read accepted, proposed, historical and superseded records; apply accepted decisions, respect each status, document relevant constraints and conflicts, and repeat whenever scope changes. Proposals do not override accepted ADRs. When either ADR source is inaccessible, report the blocker rather than claiming a review or proceeding to generate code. Meta: https://github.com/anarchitects/anarchitecture-meta/tree/main/adr.
