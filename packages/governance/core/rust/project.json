@@ -27,6 +27,7 @@
       "inputs": [
         "{projectRoot}/**/*",
         "governanceCargo",
+        "{workspaceRoot}/packages/governance/core/tests/conformance/v1/cases.json",
         {
           "runtime": "python3 tools/governance-cargo/run.py fingerprint"
         }

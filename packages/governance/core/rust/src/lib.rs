@@ -1,4 +1,10 @@
-//! Portable identities shared by Governance Core consumers.
+//! Portable Governance workspace models and normalization.
+
+mod workspace;
+pub use workspace::{
+    GovernanceNode, GovernanceProvenance, GovernanceRelation, GovernanceRuntimeReference,
+    GovernanceWorkspace, NormalizationError, normalize_workspace,
+};
 
 /// Identifier of the built-in rule pack in the Governance Core 0.4.4 contract.
 ///

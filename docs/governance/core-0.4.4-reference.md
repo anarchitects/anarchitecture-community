@@ -25,7 +25,8 @@ The first check hashes the archive, imports the package by its public name in a
 temporary consumer, follows the released root declarations, and replays the
 cases. The Nx test exercises the same cases against the checkout. This
 distinction matters because the Community lock resolves Core through the
-workspace. The expected release result is 330 named exports and 17 cases.
+workspace. The expected release result is 330 named exports and 24 cases,
+including nine workspace normalization cases.
 
 ## Public surface and migration boundary
 

@@ -12,8 +12,8 @@ those projects and their relationship to the existing npm build.
 
 The crate name returned 404 from crates.io on 16 December 2026. Recheck
 availability before publication. Each Cargo manifest disables publication.
-The native library exposes the existing built-in rule pack ID. Its private
-binding reads that constant and the npm smoke target compares it with the
+The native library normalizes adapter results and exposes the built-in rule
+pack ID. Its private binding reads that constant and the npm smoke target compares it with the
 built TypeScript export. The npm package continues to ship its TypeScript
 implementation. The [compatibility baseline](core-0.4.4-reference.md)
 defines the behavior for the semantic port.
@@ -23,8 +23,8 @@ defines the behavior for the semantic port.
 Use Rust and Cargo 1.100.1. Workspace defaults select only the native library.
 Its default feature set is empty. The private binding pins Node-API v10.
 For a first workspace build, fetch the locked dependencies. Subsequent
-commands below run offline. The native crate's own consumer example uses
-only the standard library. [Rust crate README](../../packages/governance/core/rust/README.md)
+commands below run offline. The standalone application example uses Cargo and `serde_json` to normalize
+a workspace with a technology-owned extension. [Rust crate README](../../packages/governance/core/rust/README.md)
 
 ```sh
 cargo fetch --locked
@@ -58,6 +58,15 @@ temporary target directory and Cargo home, shares downloaded registry archives
 and removes its scratch directory on exit. Package and metadata targets run
 fresh to report the current Git provenance and resolution paths.
 
+## Workspace conformance
+
+The native Cargo tests read the same nine workspace cases as the TypeScript
+reference replay. They cover input precedence, ordering, generated ID
+collisions, dangling references, capability and diagnostic data, provenance
+and malformed inputs. The checkpoint case carries a SHA-256 digest and its
+original UTF-8 text, including a decomposed accent and a CRLF terminator.
+The native test compares those bytes directly.
+
 ## Verification and CI
 
 On 16 December 2026 the following checks ran locally on
@@ -65,7 +74,9 @@ On 16 December 2026 the following checks ran locally on
 
 - Cargo built and tested the native crate and verified its archive. A fresh
   Cargo application ran the archived README example with Node, npm and Nx
-  absent from its executable path. It printed `core`.
+  absent from its executable path. The original #803 example printed `core`.
+  The #804 example checked an opaque dbt extension and a dangling relation,
+  then printed the workspace ID `shop`.
 - Nx retained the npm project's 36 existing target names. A Rust source change
   selected 10 projects, including the binding, npm project and all seven
   previous direct dependents. Binding-only and npm-only changes selected nine
