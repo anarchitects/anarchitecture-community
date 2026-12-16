@@ -37,7 +37,22 @@
   },
   "nx": {
     "name": "governance-core",
+    "implicitDependencies": [
+      "governance-core-napi"
+    ],
     "targets": {
+      "test-native-binding": {
+        "command": "node tools/governance-cargo/check-binding.mjs",
+        "dependsOn": [
+          "build",
+          "^cargo-build"
+        ],
+        "inputs": [
+          "default",
+          "{workspaceRoot}/tools/governance-cargo/check-binding.mjs"
+        ],
+        "cache": false
+      },
       "test": {
         "outputs": [
           "{projectRoot}/{options.coverage.reportsDirectory}",

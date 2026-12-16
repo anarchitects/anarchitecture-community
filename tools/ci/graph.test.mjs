@@ -140,6 +140,31 @@ test('installed Nx graph admits actual fixture, source, dependency and shared co
   }
 });
 
+test('Cargo inputs select native, binding and downstream npm consumers', () => {
+  const rust = 'governance-core-rust';
+  const binding = 'governance-core-napi';
+  const core = 'packages/governance/core';
+  for (const [file, nativeAffected, bindingAffected] of [
+    [`${core}/rust/src/lib.rs`, true, true],
+    [`${core}/bindings/napi/src/lib.rs`, false, true],
+    [`${core}/src/index.ts`, false, false],
+    ['Cargo.lock', true, true],
+    ['Cargo.toml', true, true],
+    ['rust-toolchain.toml', true, true],
+  ]) {
+    const affected = query(['--affected', `--files=${file}`]);
+    assert.equal(affected.includes(rust), nativeAffected, file);
+    assert.equal(affected.includes(binding), bindingAffected, file);
+    for (const consumer of [
+      'governance-core',
+      'governance-cli',
+      'governance-adapter-typescript',
+    ])
+      assert.ok(affected.includes(consumer), `${file}: ${consumer}`);
+    assert.ok(!affected.includes('editorjs-core'), file);
+  }
+});
+
 test('complete-family CI retains all proof atoms, cacheable prerequisites and uncached gates', () => {
   const graph = JSON.parse(
     execFileSync('yarn', ['nx', 'graph', '--print'], {
