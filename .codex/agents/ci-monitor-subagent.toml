@@ -47,5 +47,7 @@ Call `ci_information` with the provided URL. Return ONLY: `{ shortLink, cipeUrl 
 
 ## ADR preflight for code generation
 
+For code work, the main agent follows the root AGENTS.md section “Invoke the shared architecture preflight” and its complete-review fallback before requesting a fix.
+
 Before generating or changing code, tests or templates: enumerate and read **all** ADRs in `anarchitects/anarchitecture-meta/adr/**` **and all local ADRs** in `adr/**`, `docs/adr/**` and any other ADR directory. Respect accepted/proposed/superseded statuses; report conflicts and inaccessible ADRs instead of proceeding. See https://github.com/anarchitects/anarchitecture-meta/tree/main/adr.
 """
