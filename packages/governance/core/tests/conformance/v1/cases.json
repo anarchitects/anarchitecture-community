@@ -128,6 +128,420 @@
     }
   },
   {
+    "id": "workspace-precedence-and-provenance",
+    "operation": "buildGovernanceWorkspace",
+    "args": [
+      {
+        "workspace": {
+          "id": "nested",
+          "name": "Catalog",
+          "root": "packages",
+          "nodes": [
+            {
+              "id": "discarded"
+            }
+          ],
+          "relations": [
+            {
+              "id": "r",
+              "sourceNodeId": "old",
+              "targetNodeId": "external",
+              "source": {
+                "id": "catalog",
+                "name": "Catalog",
+                "metadata": {
+                  "revision": "0123"
+                }
+              },
+              "authority": "documented",
+              "confidence": 0
+            }
+          ],
+          "extensions": {
+            "dbt:catalog": {
+              "extensionId": "dbt:catalog",
+              "contractVersion": "2",
+              "data": {
+                "columns": ["β", "a"],
+                "future": {
+                  "z": false,
+                  "a": null
+                }
+              }
+            }
+          },
+          "diagnostics": [
+            {
+              "code": "upstream",
+              "message": "Unresolved reference",
+              "severity": "warning",
+              "source": "catalog",
+              "reference": {
+                "nodeId": "external",
+                "relationId": "r",
+                "relatedNodeIds": ["second", "first", "second"],
+                "relatedRelationIds": []
+              },
+              "evidence": [
+                {
+                  "id": "checkpoint",
+                  "type": "observation",
+                  "source": {
+                    "id": "catalog",
+                    "name": "Catalog",
+                    "metadata": {
+                      "revision": "0123"
+                    }
+                  },
+                  "metadata": {
+                    "utf8": "{ \"z\": 1, \"é\": \"é\" }\r\n",
+                    "sha256": "daa0490a4bdd53f8726e6e132edc546dcb9f708a3d7b5d1009188e97c2a5c1f6"
+                  }
+                }
+              ]
+            }
+          ],
+          "capabilities": [
+            {
+              "id": "catalog",
+              "version": "2",
+              "producer": "adapter",
+              "data": ["b", "a"]
+            },
+            {
+              "id": "catalog",
+              "version": "1"
+            }
+          ],
+          "metadata": {
+            "ignored": true
+          }
+        },
+        "workspaceId": null,
+        "workspaceName": "",
+        "workspaceRoot": ".",
+        "nodes": [],
+        "relations": null,
+        "capabilities": null,
+        "metadata": {}
+      }
+    ],
+    "expected": {
+      "id": "nested",
+      "name": "",
+      "root": ".",
+      "nodes": [],
+      "relations": [
+        {
+          "id": "r",
+          "sourceNodeId": "old",
+          "targetNodeId": "external",
+          "kind": "unknown",
+          "metadata": {},
+          "source": {
+            "id": "catalog",
+            "name": "Catalog",
+            "metadata": {
+              "revision": "0123"
+            }
+          },
+          "authority": "documented",
+          "confidence": 0
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "catalog",
+          "version": "2",
+          "producer": "adapter",
+          "data": ["b", "a"]
+        },
+        {
+          "id": "catalog",
+          "version": "1"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "upstream",
+          "message": "Unresolved reference",
+          "severity": "warning",
+          "source": "catalog",
+          "reference": {
+            "nodeId": "external",
+            "relationId": "r",
+            "relatedNodeIds": ["second", "first", "second"],
+            "relatedRelationIds": []
+          },
+          "evidence": [
+            {
+              "id": "checkpoint",
+              "type": "observation",
+              "source": {
+                "id": "catalog",
+                "name": "Catalog",
+                "metadata": {
+                  "revision": "0123"
+                }
+              },
+              "metadata": {
+                "utf8": "{ \"z\": 1, \"é\": \"é\" }\r\n",
+                "sha256": "daa0490a4bdd53f8726e6e132edc546dcb9f708a3d7b5d1009188e97c2a5c1f6"
+              }
+            }
+          ]
+        }
+      ],
+      "extensions": {
+        "dbt:catalog": {
+          "extensionId": "dbt:catalog",
+          "contractVersion": "2",
+          "data": {
+            "columns": ["β", "a"],
+            "future": {
+              "z": false,
+              "a": null
+            }
+          }
+        }
+      },
+      "metadata": {}
+    }
+  },
+  {
+    "id": "workspace-missing-ids-and-explicit-nulls",
+    "operation": "buildGovernanceWorkspace",
+    "args": [
+      {
+        "workspace": {
+          "extensions": null
+        },
+        "nodes": [
+          {
+            "name": "first"
+          },
+          {
+            "id": null
+          },
+          {
+            "name": "last",
+            "source": null
+          }
+        ],
+        "relations": [
+          {},
+          {
+            "sourceNodeId": null,
+            "targetNodeId": "missing",
+            "evidence": null
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "id": "workspace",
+      "name": "workspace",
+      "root": "",
+      "nodes": [
+        {
+          "kind": "unknown",
+          "tags": [],
+          "metadata": {},
+          "name": "last",
+          "source": null
+        },
+        {
+          "id": null,
+          "kind": "unknown",
+          "tags": [],
+          "metadata": {}
+        }
+      ],
+      "relations": [
+        {
+          "id": "canonical:undefined->undefined:unknown:0",
+          "kind": "unknown",
+          "metadata": {}
+        },
+        {
+          "id": "canonical:null->missing:unknown:1",
+          "sourceNodeId": null,
+          "targetNodeId": "missing",
+          "kind": "unknown",
+          "metadata": {},
+          "evidence": null
+        }
+      ],
+      "extensions": null
+    }
+  },
+  {
+    "id": "workspace-generated-id-collision",
+    "operation": "buildGovernanceWorkspace",
+    "args": [
+      {
+        "relations": [
+          {
+            "sourceNodeId": "a",
+            "targetNodeId": "b"
+          },
+          {
+            "id": "mid",
+            "sourceNodeId": "a",
+            "targetNodeId": "b"
+          },
+          {
+            "id": "canonical:a->b:unknown:0",
+            "sourceNodeId": "c",
+            "targetNodeId": "b"
+          },
+          {
+            "sourceNodeId": "a",
+            "targetNodeId": "b"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "id": "workspace",
+      "name": "workspace",
+      "root": "",
+      "nodes": [],
+      "relations": [
+        {
+          "id": "canonical:a->b:unknown:0",
+          "sourceNodeId": "c",
+          "targetNodeId": "b",
+          "kind": "unknown",
+          "metadata": {}
+        },
+        {
+          "id": "mid",
+          "sourceNodeId": "a",
+          "targetNodeId": "b",
+          "kind": "unknown",
+          "metadata": {}
+        },
+        {
+          "id": "canonical:a->b:unknown:3",
+          "sourceNodeId": "a",
+          "targetNodeId": "b",
+          "kind": "unknown",
+          "metadata": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "workspace-null-adapter",
+    "operation": "buildGovernanceWorkspace",
+    "args": [null],
+    "error": {
+      "name": "TypeError",
+      "message": "Cannot read properties of null (reading 'nodes')"
+    }
+  },
+  {
+    "id": "workspace-null-node",
+    "operation": "buildGovernanceWorkspace",
+    "args": [
+      {
+        "nodes": [null]
+      }
+    ],
+    "error": {
+      "name": "TypeError",
+      "message": "Cannot read properties of null (reading 'id')"
+    }
+  },
+  {
+    "id": "workspace-null-relation",
+    "operation": "buildGovernanceWorkspace",
+    "args": [
+      {
+        "relations": [null]
+      }
+    ],
+    "error": {
+      "name": "TypeError",
+      "message": "Cannot read properties of null (reading 'kind')"
+    }
+  },
+  {
+    "id": "workspace-malformed-id-types",
+    "operation": "buildGovernanceWorkspace",
+    "args": [
+      {
+        "nodes": [
+          {
+            "id": 1
+          },
+          {
+            "id": "1"
+          },
+          {
+            "id": 1,
+            "name": "last"
+          },
+          {
+            "id": []
+          },
+          {
+            "id": []
+          }
+        ],
+        "relations": [
+          {
+            "sourceNodeId": 1e-7,
+            "targetNodeId": 1e21,
+            "kind": [null, "future"]
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "id": "workspace",
+      "name": "workspace",
+      "root": "",
+      "nodes": [
+        {
+          "id": 1,
+          "kind": "unknown",
+          "tags": [],
+          "metadata": {},
+          "name": "last"
+        },
+        {
+          "id": "1",
+          "kind": "unknown",
+          "tags": [],
+          "metadata": {}
+        },
+        {
+          "id": [],
+          "kind": "unknown",
+          "tags": [],
+          "metadata": {}
+        },
+        {
+          "id": [],
+          "kind": "unknown",
+          "tags": [],
+          "metadata": {}
+        }
+      ],
+      "relations": [
+        {
+          "id": "canonical:1e-7->1e+21:,future:0",
+          "sourceNodeId": 1e-7,
+          "targetNodeId": 1e21,
+          "kind": [null, "future"],
+          "metadata": {}
+        }
+      ]
+    }
+  },
+  {
     "id": "profile-defaults",
     "operation": "normalizeGovernanceProfile",
     "args": [
