@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import timers from 'node:timers/promises';
 import { execFileSync } from 'node:child_process';
 import {
   mkdtempSync,
@@ -30,6 +31,7 @@ import {
 } from './prepare.mjs';
 import {
   publication,
+  verifyPublication,
   parseReleaseBody,
   releaseBody,
   inspectRequest,
@@ -290,6 +292,114 @@ test('publish enforces tag, dependency availability, exact-byte reconciliation a
   await assert.rejects(
     executeRecord(r, { ...req, tag: 'unapproved@0.0.2' }, missing.impl),
     /outside approved/,
+  );
+});
+test('one acknowledged npm upload survives staggered metadata, tarball and tag visibility', async (t) => {
+  const r = record();
+  const [p] = r.packages;
+  const previousDistTag = '0.0.1';
+  let time = 0;
+  t.mock.method(performance, 'now', () => time);
+  t.mock.method(timers, 'setTimeout', async (delay) => {
+    time += delay;
+  });
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.endsWith('.tgz'))
+      return time < 8 * 60_000
+        ? new Response(null, { status: 404 })
+        : new Response(bytes);
+    return Response.json({
+      name: p.name,
+      versions:
+        time === 0
+          ? {}
+          : {
+              [p.version]: {
+                name: p.name,
+                version: p.version,
+                dist: { tarball: 'https://registry.npmjs.org/sample.tgz' },
+              },
+            },
+      'dist-tags': { latest: time <= 8 * 60_000 ? previousDistTag : p.version },
+    });
+  });
+  const upload = t.mock.fn(async () => ({
+    uploadAcknowledged: true,
+    previousDistTag,
+  }));
+  const s = service({
+    tag: async () => ({ commit }),
+    publication,
+    mutate: upload,
+    verify: async (pkg, action, acknowledgement) => {
+      assert.equal(s.receipts.at(-1).complete, false);
+      assert.equal(
+        s.receipts.at(-1).results[0].result.uploadAcknowledged,
+        true,
+      );
+      return verifyPublication(pkg, request.artifactId, acknowledgement);
+    },
+  });
+  await executeRecord(r, { ...request, action: 'publish', tag: p.tag }, s.impl);
+  assert.equal(upload.mock.callCount(), 1);
+  assert.equal(time, 510_000);
+  assert.equal(s.receipts.at(-1).complete, true);
+  assert.equal(s.receipts.at(-1).observed[0].state.distTag, p.version);
+});
+
+test('an acknowledged upload times out with a partial receipt and reconciliation guidance', async (t) => {
+  const r = record();
+  const [p] = r.packages;
+  let time = 0;
+  t.mock.method(performance, 'now', () => time);
+  t.mock.method(timers, 'setTimeout', async (delay) => {
+    time += delay;
+  });
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ error: 'Not found' }, { status: 404 }),
+  );
+  const upload = t.mock.fn(async () => ({
+    uploadAcknowledged: true,
+    previousDistTag: null,
+  }));
+  const s = service({
+    tag: async () => ({ commit }),
+    publication,
+    mutate: upload,
+    verify: (pkg, action, ack) =>
+      verifyPublication(pkg, request.artifactId, ack),
+  });
+  await assert.rejects(
+    executeRecord(r, { ...request, action: 'publish', tag: p.tag }, s.impl),
+    /timed out.*sample\.tgz.*Reconcile/i,
+  );
+  assert.equal(time, 15 * 60_000);
+  assert.equal(upload.mock.callCount(), 1);
+  assert.equal(s.receipts.at(-1).complete, false);
+  assert.match(s.receipts.at(-1).pendingVerification.reason, /sample\.tgz/);
+});
+
+test('npm readback fails immediately on a protected channel change or unexpected target', async (t) => {
+  const p = { ...pkg(), distTag: 'nest11' };
+  const channels = { latest: '1.0.0', next: '2.0.0', nest11: '0.0.1' };
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ name: p.name, versions: {}, 'dist-tags': channels }),
+  );
+  const ack = {
+    uploadAcknowledged: true,
+    previousDistTag: '0.0.1',
+    featureChannels: { latest: '1.0.0', next: '2.0.0' },
+  };
+  channels.latest = '3.0.0';
+  await assert.rejects(
+    verifyPublication(p, 42, ack),
+    /changed a feature channel/,
+  );
+  channels.latest = '1.0.0';
+  channels.nest11 = '0.0.3';
+  await assert.rejects(
+    verifyPublication(p, 42, ack),
+    /Unexpected npm channel change/,
   );
 });
 test('registry reconciliation verifies bytes and resumes a partial wheel/sdist upload', async () => {

@@ -4,6 +4,7 @@ import { readFileSync, lstatSync, realpathSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { validateLineRecord, MAINTENANCE_BRANCH } from './lines.mjs';
 import { validateSsrCertification } from './certification-contract.mjs';
+import { RegistryPending, waitForRegistry } from './registry-readback.mjs';
 
 import { validateGovernance, receiptDigest } from './governance.mjs';
 
@@ -411,11 +412,28 @@ export async function executeRecord(record, request, service) {
     await service.receipt({ complete: false, results });
   }
   const observed = [];
-  for (const p of selected)
-    observed.push({
-      project: p.project,
-      state: await service.verify(p, request.action),
-    });
+  for (const p of selected) {
+    const upload = results.find(
+      (r) =>
+        r.project === p.project &&
+        r.kind === 'publish' &&
+        r.result?.uploadAcknowledged,
+    );
+    const verify = () => service.verify(p, request.action, upload?.result);
+    try {
+      const state = upload ? await waitForRegistry(verify) : await verify();
+      observed.push({ project: p.project, state });
+    } catch (error) {
+      if (upload && error instanceof RegistryPending)
+        await service.receipt({
+          complete: false,
+          results,
+          observed,
+          pendingVerification: { project: p.project, reason: error.message },
+        });
+      throw error;
+    }
+  }
   await service.receipt({ complete: true, results, observed });
   return results;
 }

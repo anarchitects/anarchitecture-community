@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { RegistryPending, waitForRegistry } from './registry-readback.mjs';
 import {
   crate,
   native,
@@ -153,6 +154,18 @@ test('Cargo rejects inconsistent API, index and archive before planning a write'
       { status: 404 },
     );
   const missing = () => new Response(null, { status: 404 });
+  for (const responses of [
+    [found(), missing()],
+    [found(), row(crate.sha256), missing()],
+  ]) {
+    await assert.rejects(readCrate([], returns(...responses)), RegistryPending);
+  }
+  await assert.rejects(
+    waitForRegistry(() =>
+      readCrate([], returns(found(), new Response(null, { status: 403 }))),
+    ),
+    /Cargo index unavailable/,
+  );
   assert.deepEqual(
     await readCrate(['approved'], returns(absent(), missing(), missing())),
     { missing: ['approved'] },
@@ -162,7 +175,7 @@ test('Cargo rejects inconsistent API, index and archive before planning a write'
     /disagree/,
   );
   await assert.rejects(
-    readCrate([], returns(found(), row(digest))),
+    waitForRegistry(() => readCrate([], returns(found(), row(digest)))),
     /Conflicting Cargo index/,
   );
   await assert.rejects(
@@ -223,11 +236,27 @@ test('npm provenance validates the Sigstore workflow identity, signed subject an
       certificateIssuer: 'https://token.actions.githubusercontent.com',
       certificateIdentityURI: repository + '/' + path + '@' + ref,
     });
+  await assert.rejects(
+    verifyNativeProvenance(
+      async () => new Response(null, { status: 404 }),
+      verify,
+    ),
+    RegistryPending,
+  );
+  await assert.rejects(
+    verifyNativeProvenance(
+      async () => Response.json({ attestations: [] }),
+      verify,
+    ),
+    RegistryPending,
+  );
   assert.equal((await verifyNativeProvenance(response, verify)).runId, '37');
   await assert.rejects(
-    verifyNativeProvenance(response, async () => {
-      throw new Error('signature rejected');
-    }),
+    waitForRegistry(() =>
+      verifyNativeProvenance(response, async () => {
+        throw new Error('signature rejected');
+      }),
+    ),
     /signature rejected/,
   );
   statement.subject[0].digest.sha512 = digest;

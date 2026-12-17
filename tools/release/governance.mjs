@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { RegistryPending } from './registry-readback.mjs';
 
 export const receiptDigest =
   'ac44e63b4a6beb03583bfb404e4bc67550fce1a24ea7f115e2c5e259c8dbba4c';
@@ -115,24 +116,31 @@ export async function readCrate(files, request = fetch) {
     'https://index.crates.io/an/ar/' + crate.name,
     readOptions(),
   );
-  if (!exists) {
-    assert.equal(
-      index.status,
-      404,
-      'Crate API and sparse index disagree; reconcile before retry',
-    );
+  if (!exists && index.status === 404) {
     const archive = await request(
       'https://static.crates.io/crates/' + crate.name + '/' + crate.filename,
       readOptions(),
     );
     // static.crates.io may return an ambiguous 403 for a missing object. The
     // authoritative API and sparse index establish absence in that case.
+    if (archive.status === 200) {
+      assert.equal(
+        hash(Buffer.from(await archive.arrayBuffer())),
+        crate.sha256,
+        'Conflicting downloaded crate',
+      );
+      throw new RegistryPending(
+        'Crate download and API disagree; reconcile before retry',
+      );
+    }
     assert.ok(
       [403, 404].includes(archive.status),
       'Crate download and API disagree; reconcile before retry',
     );
     return { missing: files };
   }
+  if (index.status === 404)
+    throw new RegistryPending('Cargo index has not appeared');
   assert.equal(
     index.status,
     200,
@@ -143,14 +151,22 @@ export async function readCrate(files, request = fetch) {
     .split('\n')
     .map((line) => JSON.parse(line))
     .filter((r) => r.vers === crate.version);
-  assert.equal(rows.length, 1, 'Cargo index readback incomplete');
+  if (!rows.length)
+    throw new RegistryPending('Cargo version missing from index');
+  assert.equal(rows.length, 1, 'Ambiguous Cargo index readback');
   assert.equal(rows[0].name, crate.name);
   assert.equal(rows[0].yanked, false);
   assert.equal(rows[0].cksum, crate.sha256, 'Conflicting Cargo index checksum');
+  if (!exists)
+    throw new RegistryPending(
+      'Crate API and sparse index disagree; reconcile before retry',
+    );
   const archive = await request(
     'https://static.crates.io/crates/' + crate.name + '/' + crate.filename,
     readOptions(),
   );
+  if (archive.status === 404)
+    throw new RegistryPending('Cargo archive has not appeared');
   assert.equal(archive.status, 200);
   assert.equal(
     hash(Buffer.from(await archive.arrayBuffer())),
@@ -215,6 +231,8 @@ export async function verifyNativeProvenance(
     'https://registry.npmjs.org/-/npm/v1/attestations/@anarchitects%2fgovernance-core@0.4.5',
     readOptions(),
   );
+  if (response.status === 404)
+    throw new RegistryPending('npm provenance has not appeared');
   assert.equal(
     response.status,
     200,
@@ -223,6 +241,8 @@ export async function verifyNativeProvenance(
   const matches = (await response.json()).attestations.filter(
     (a) => a.predicateType === type,
   );
+  if (!matches.length)
+    throw new RegistryPending('npm provenance attestation missing');
   assert.equal(
     matches.length,
     1,
