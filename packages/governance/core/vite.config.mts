@@ -19,9 +19,12 @@ export default defineConfig(() => ({
       transformMixedEsModules: true,
     },
     lib: {
-      entry: 'src/index.ts',
+      entry: {
+        index: 'src/index.ts',
+        'assessment-runtime': 'src/core/evaluation/assessment-artifacts.ts',
+      },
       name: 'governance-core',
-      fileName: 'index',
+      fileName: (_format, name) => name + '.js',
       formats: ['es' as const],
     },
     rolldownOptions: {

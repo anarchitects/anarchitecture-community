@@ -14,7 +14,7 @@ The crate name returned 404 from crates.io on 16 December 2026. Recheck
 availability before publication. Each Cargo manifest disables publication.
 The native library normalizes adapter results, evaluates the built-in rule
 pack and assembles assessment artifacts. The private binding exposes the pack ID and the assessment stages used by the
-Node host. The npm package continues to ship its TypeScript implementation. The [compatibility baseline](core-0.4.4-reference.md)
+Node host. The local npm candidate packages the binding alongside the existing declarations and JavaScript compatibility helpers. The [compatibility baseline](core-0.4.4-reference.md)
 defines the behavior for the semantic port.
 
 ## Local development
@@ -138,11 +138,57 @@ node tools/fixtures/verify-governance-core-reference.mjs /tmp/governance-core-0.
 ```
 
 The Cargo-only entry point reports an error for an executable registry with a
-host context. Registered callbacks and opaque expansion payloads can contain
-JavaScript functions in the Node host. The host also retains custom violation
-details. A function inside conformance finding metadata survives on the signal
-returned by 0.4.4. The private candidate raises a `TypeError` when that metadata
-crosses into native assessment for signal derivation. Before switching this
-input to native execution, the npm facade must retain the released behavior or
-obtain separate owner review for a versioned migration. The published entry
-point continues to use the TypeScript implementation.
+host context. The npm candidate runs callbacks in JavaScript. For example, a
+function in conformance finding metadata survives on the derived signal, and
+custom rule failures retain the original error. The host chooses the JavaScript
+implementation of a stage when data or identity cannot cross its JSON boundary.
+Both paths use the same callback dispatcher and invoke each callback once.
+
+## Pack and qualify the local npm candidate
+
+The opt-in candidate has the existing package name, version and declaration
+entry. It includes a prebuilt Node-API 10 addon. The selected installation lane
+is macOS arm64 with Node 24.24.0. Normalization, policy evaluation, signal
+ordering, metric calculation and final assessment assembly use the private
+binding for portable inputs. Other root helpers retain the TypeScript
+implementation. The ordinary npm release target continues to build the public
+JavaScript package.
+
+From the repository root, build the local consumer packages and stage the
+archive. Supply the integrity-pinned prior tarball from the [0.4.4 reference](core-0.4.4-reference.md).
+
+```sh
+export NX_NO_CLOUD=true
+yarn nx run-many -t build -p governance-cli,governance-runtime-dbt,governance-adapter-typescript,governance-extension-typescript,governance-adapter-dbt,governance-extension-dbt
+yarn nx run governance-core:pack-native-candidate
+node tools/governance-cargo/qualify-npm-candidate.mjs \
+  dist/governance-core-candidate/anarchitects-governance-core-0.4.4.tgz \
+  /tmp/governance-core-0.4.4.tgz
+```
+
+The pack target prints the archive path and SHA-512 integrity. The candidate
+manifest is private and platform-scoped. The verifier uses a disposable npm
+consumer and registry access for the pinned Nx host and other dependencies.
+It installs with only Node and the shell on PATH, checks the lockfile digest
+and resolves Core from each installed consumer. It typechecks all named imports,
+replays the 43 shared cases, and compares callback results and errors to the
+released archive. Its test preload records calls into the installed addon.
+
+| Consumer | Qualification on the local lane |
+| --- | --- |
+| Community CLI 0.6.3 | Ran the packed `agov assess` with the TypeScript adapter and extension on a four-node npm workspace and with the dbt adapter and extension on a nine-node manifest. The dbt fixture returned the expected governance failure and diagnostics. A fixture module connects dbt's public detection, loading and normalization functions to the generic CLI adapter interface. |
+| Nx host 0.13.0 | Ran the installed `@anarchitects/nx-governance:repo-health` executor. The disposable npm override selects the candidate for the host, adapter and extension, whose declared dependency is exactly 0.4.1. This verifies compatibility under the override. |
+| Rollback | Reinstalled the SHA-512-verified 0.4.4 release in the same project. Fresh processes typechecked and repeated the CLI, dbt runtime and Nx runs. The verifier compares findings, measurements, workspace IDs and health results and checks for native calls. |
+
+### Python and dbt
+
+The qualification also invokes the real `dbt-governance-runtime` Node entry
+with JSON on stdin and checks the resulting workspace on stdout. The Python
+host still manages Node (its runtime manifest specifies `>=20 <25`), resolves
+`@anarchitects/governance-runtime-dbt@0.1.8`, invokes JSON process contract
+1.0.0, and handles diagnostics, rendering and exit codes. The dbt companion
+still runs its Jinja macros, SQL and YAML checks inside a dbt project with
+dbt artifacts. This npm qualification covers the Node side of the process
+contract. A Node-independent Python distribution or WASM binding would need
+a separately qualified runtime, install path, and end-to-end conformance tests.
+See the [Python host and companion boundary](dbt-governance-host.md).

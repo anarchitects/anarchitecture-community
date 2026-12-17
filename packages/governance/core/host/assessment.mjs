@@ -1,175 +1,243 @@
 import { createRequire } from 'node:module';
+import { types } from 'node:util';
 import {
-  applyGovernanceEnrichers,
-  collectGovernanceMeasurements,
-  collectGovernanceSignals,
-  evaluateGovernanceRulePacks,
+  evaluateGovernancePolicies as evaluateInJs,
+  buildGovernanceWorkspace as normalizeInJs,
 } from '../dist/index.js';
+import {
+  assessmentStages as js,
+  runAssessment,
+} from '../dist/assessment-runtime.js';
 
 const binding = createRequire(import.meta.url)(
   '../bindings/napi/dist/native/governance-core.node',
 );
 
-// Functions belong to the host. A function accidentally placed in portable
-// data must fail explicitly instead of disappearing during JSON.stringify.
-function runStage(operation, input) {
-  const request = JSON.stringify(input, (key, value) => {
-    const unsupportedObject =
-      value !== null &&
-      typeof value === 'object' &&
-      !Array.isArray(value) &&
-      Object.getPrototypeOf(value) !== null &&
-      Object.getPrototypeOf(value) !== Object.prototype;
-    if (
-      typeof value === 'function' ||
-      typeof value === 'symbol' ||
-      unsupportedObject ||
-      (typeof value === 'number' && !Number.isFinite(value))
-    ) {
-      throw new TypeError(
-        `Unsupported value in portable assessment field "${key}".`,
+// Select the implementation before encoding. A fallback never replays a
+// callback. Accessors, custom serializers and cyclic objects stay in JS.
+function portable(value, ancestors = new Set()) {
+  if (typeof value === 'string') return value.isWellFormed();
+  if (value === null || typeof value === 'boolean') return true;
+  if (typeof value === 'number')
+    return Number.isFinite(value) && !Object.is(value, -0);
+  if (typeof value !== 'object' || types.isProxy(value) || ancestors.has(value))
+    return false;
+  const array = Array.isArray(value);
+  const prototype = Object.getPrototypeOf(value);
+  if (
+    prototype !== (array ? Array.prototype : Object.prototype) &&
+    prototype !== null
+  )
+    return false;
+  ancestors.add(value);
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  const keys = Reflect.ownKeys(descriptors);
+  const result =
+    (!array || keys.length === value.length + 1) &&
+    keys.every((key) => {
+      if (array && key === 'length') return true;
+      const field = descriptors[key];
+      return (
+        typeof key === 'string' &&
+        key.isWellFormed() &&
+        (!array || (String(key >>> 0) === key && Number(key) < value.length)) &&
+        field.enumerable &&
+        'value' in field &&
+        portable(field.value, ancestors)
       );
-    }
-    return value;
-  });
+    });
+  ancestors.delete(value);
+  return result;
+}
+
+function stage(operation, data, fallback) {
+  if (!portable(data)) return fallback();
   try {
-    return JSON.parse(operation(request));
+    return JSON.parse(operation(JSON.stringify(data)));
   } catch (error) {
     if (error.code === 'InvalidArg') throw new TypeError(error.message);
     throw error;
   }
 }
 
-// Keep each extension envelope in JS while Rust selects and normalizes its
-// owning subject. Its payload can contain values that JSON cannot represent.
-function mapExtensions(subject, map) {
-  if (subject?.extensions == null) return subject;
-  return { ...subject, extensions: map(subject.extensions) };
-}
+// The normalizer carries these fields through by reference. Use local handles
+// so Rust can select winning subjects without cloning a caller's evidence.
+const carried = [
+  'metadata',
+  'capabilities',
+  'diagnostics',
+  'extensions',
+  'tags',
+  'classification',
+  'ownership',
+  'perspective',
+  'source',
+  'evidence',
+  'authority',
+  'confidence',
+];
 
-function mapWorkspace(workspace, map) {
-  if (!workspace) return workspace;
-  const copy = { ...mapExtensions(workspace, map) };
+function mapGraphRecords(input, map) {
+  const copy = map(input);
   for (const key of ['nodes', 'relations']) {
-    if (Array.isArray(copy[key]))
-      copy[key] = copy[key].map((item) => mapExtensions(item, map));
+    if (Array.isArray(copy[key])) copy[key] = copy[key].map(map);
   }
   return copy;
 }
 
-function resolveWorkspace(input) {
-  if (input.workspace) return input.workspace;
-  const opaque = [];
-  const retain = (value) => opaque.push(value) - 1;
-  const adapter = mapWorkspace(input.workspaceAdapterResult, retain);
-  if (adapter?.workspace)
-    adapter.workspace = mapWorkspace(adapter.workspace, retain);
-  const normalized = runStage(binding.assessmentWorkspace, {
-    workspaceAdapterResult: adapter,
+export function buildGovernanceWorkspace(input) {
+  // For malformed or JS-only inputs, keep the published coercion/error and
+  // property-access behavior, including Map's object-key identity.
+  if (!input || !portable(input)) return normalizeInJs(input);
+  const nodes = input.nodes ?? input.workspace?.nodes ?? [];
+  const relations = input.relations ?? input.workspace?.relations ?? [];
+  if (
+    !Array.isArray(nodes) ||
+    !Array.isArray(relations) ||
+    !nodes.every((n) => typeof n?.id === 'string') ||
+    !relations.every(
+      (r) =>
+        typeof r?.sourceNodeId === 'string' &&
+        typeof r.targetNodeId === 'string' &&
+        (r.id == null || typeof r.id === 'string'),
+    )
+  )
+    return normalizeInJs(input);
+  const references = [];
+  const encode = (record) => {
+    const copy = { ...record };
+    for (const key of carried) {
+      if (copy[key] != null && typeof copy[key] === 'object') {
+        copy[key] = { ref: references.push(copy[key]) - 1 };
+      }
+    }
+    return copy;
+  };
+  const wire = mapGraphRecords(input, encode);
+  if (input.workspace)
+    wire.workspace = mapGraphRecords(input.workspace, encode);
+  const result = JSON.parse(
+    binding.assessmentWorkspace(
+      JSON.stringify({ workspaceAdapterResult: wire }),
+    ),
+  );
+  return mapGraphRecords(result, (record) => {
+    const copy = { ...record };
+    for (const key of carried) {
+      if (Number.isInteger(copy[key]?.ref))
+        copy[key] = references[copy[key].ref];
+    }
+    return copy;
   });
-  return mapWorkspace(normalized, (index) => opaque[index]);
 }
 
-// Private candidate for the npm facade. Registry entries, the capability
-// registry and host context retain their JS identity throughout dispatch.
-export async function buildGovernanceAssessmentArtifacts(input) {
-  const registry = input.extensionRegistry;
-  const context = input.extensionContext;
-  const workspace = resolveWorkspace(input);
-  const extensionDiagnostics = [...(input.extensionDiagnostics ?? [])];
-  const diagnostics = [...(input.diagnostics ?? [])];
-  const capabilities = [...(input.capabilities ?? [])];
-  const enriched =
-    registry && context
-      ? await applyGovernanceEnrichers(registry, {
-          workspace,
-          profile: input.profile,
-          context,
-        })
-      : workspace;
-  const portableWorkspace = () => mapWorkspace(enriched, () => undefined);
-  const execution = () => ({
-    workspace: enriched,
-    profile: input.profile,
-    context,
-  });
-  const application = runStage(binding.assessPolicy, {
-    workspace: portableWorkspace(),
-    profile: input.profile,
-    exceptions: input.exceptions,
-    conformanceFindings: input.conformanceFindings,
-    asOf: input.asOf?.toISOString(),
-  });
-  const customViolations =
-    registry && context
-      ? await evaluateGovernanceRulePacks(registry, execution())
-      : [];
-  const violations = [
-    ...application.activePolicyViolations,
-    ...customViolations,
-  ];
-  const coreSignals = runStage(binding.assessmentSignals, {
-    workspace: portableWorkspace(),
-    profile: input.profile,
-    graphSnapshot: input.graphSnapshot,
+const nativeStages = {
+  ...js,
+  resolveWorkspace(input) {
+    if (input.workspace || !input.workspaceAdapterResult)
+      return js.resolveWorkspace(input);
+    return buildGovernanceWorkspace(input.workspaceAdapterResult);
+  },
+  assessPolicy(input, workspace) {
+    const fallback = () => js.assessPolicy(input, workspace);
+    // The released exception result retains references to caller-owned records.
+    if (input.exceptions?.length || input.conformanceFindings?.length)
+      return fallback();
+    return stage(
+      binding.assessPolicy,
+      { workspace, profile: input.profile },
+      fallback,
+    );
+  },
+  coreSignals(input, workspace, application) {
+    // Derived conformance signals retain the finding's nested metadata values.
+    if (application.activeConformanceFindings.length)
+      return js.coreSignals(input, workspace, application);
+    return stage(
+      binding.assessmentSignals,
+      {
+        workspace,
+        profile: input.profile,
+        ...(input.graphSnapshot && { graphSnapshot: input.graphSnapshot }),
+        application,
+      },
+      () => js.coreSignals(input, workspace, application),
+    );
+  },
+  mergeSignals(...groups) {
+    const signals = groups.flat();
+    if (!portable(signals)) return js.mergeSignals(...groups);
+    const indices = JSON.parse(
+      binding.mergeAssessmentSignals(JSON.stringify({ signals })),
+    );
+    return indices.map((index) => signals[index]);
+  },
+  measurements(input) {
+    return stage(binding.assessmentMeasurements, input, () =>
+      js.measurements(input),
+    );
+  },
+  finishAssessment(
+    input,
+    workspace,
     application,
-  });
-  const customSignals =
-    registry && context
-      ? await collectGovernanceSignals(registry, {
-          ...execution(),
-          violations,
-          signals: coreSignals,
-        })
-      : [];
-  const contributed = [...coreSignals, ...customSignals];
-  const signals = runStage(binding.mergeAssessmentSignals, {
-    signals: contributed,
-  }).map((index) => contributed[index]);
-  const coreMeasurements = runStage(binding.assessmentMeasurements, {
-    workspace: portableWorkspace(),
-    profile: input.profile,
-    signals,
-  });
-  const customMeasurements =
-    registry && context
-      ? await collectGovernanceMeasurements(registry, {
-          ...execution(),
-          signals,
-          violations,
-          measurements: coreMeasurements,
-        })
-      : [];
-  const measurements = [...coreMeasurements, ...customMeasurements];
-  const assessment = runStage(binding.finishAssessment, {
-    profile: input.profile,
-    warnings: input.warnings,
-    includeTopSignals: input.includeTopSignals,
-    application,
-    signals,
-    measurements,
-    // At report assembly only rule IDs feed derived recommendations. Keep
-    // extension-owned details on the objects returned to the caller.
-    violations: violations.map(({ ruleId }) => ({ ruleId })),
-  });
-
-  // Preserve the shallow-copy contract of the report and its opaque expansions.
-  assessment.workspace = enriched;
-  assessment.signals = signals;
-  assessment.measurements = measurements;
-  assessment.violations = violations;
-  if (input.assessmentExtensions)
-    assessment.extensions = { ...input.assessmentExtensions };
-  return {
-    workspace: enriched,
-    assessment,
     violations,
     signals,
     measurements,
-    recommendations: [...assessment.recommendations],
-    exceptionApplication: application,
-    extensionDiagnostics,
-    capabilities,
-    diagnostics,
-  };
+  ) {
+    const fallback = () =>
+      js.finishAssessment(
+        input,
+        workspace,
+        application,
+        violations,
+        signals,
+        measurements,
+      );
+    const report = stage(
+      binding.finishAssessment,
+      {
+        profile: input.profile,
+        application,
+        signals,
+        measurements,
+        violations: violations.map(({ ruleId }) => ({ ruleId })),
+        ...(input.warnings && { warnings: input.warnings }),
+        ...(input.includeTopSignals !== undefined && {
+          includeTopSignals: input.includeTopSignals,
+        }),
+      },
+      () => null,
+    );
+    if (!report) return fallback();
+    report.workspace = workspace;
+    report.signals = signals;
+    report.measurements = measurements;
+    report.violations = violations;
+    if (input.assessmentExtensions)
+      report.extensions = { ...input.assessmentExtensions };
+    return { assessment: report, recommendations: [...report.recommendations] };
+  },
+};
+
+export function buildGovernanceAssessmentArtifacts(input) {
+  return runAssessment(input, nativeStages);
 }
+
+export function evaluateGovernancePolicies(
+  workspaceOrContext,
+  suppliedProfile,
+) {
+  const context =
+    'workspace' in workspaceOrContext
+      ? workspaceOrContext
+      : { workspace: workspaceOrContext, profile: suppliedProfile };
+  const { workspace, profile } = context;
+  if (!profile) return evaluateInJs(context);
+  return stage(binding.evaluatePolicies, { workspace, profile }, () =>
+    evaluateInJs(context),
+  );
+}
+
+export const calculateGovernanceMetrics = nativeStages.measurements;
+export const mergeGovernanceSignals = nativeStages.mergeSignals;

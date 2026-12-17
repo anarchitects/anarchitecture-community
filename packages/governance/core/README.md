@@ -1,5 +1,12 @@
 # @anarchitects/governance-core
 
+A local Rust-backed npm candidate is available for macOS arm64 on Node
+24.24.0. From the repository root, run
+`NX_NO_CLOUD=true yarn nx run governance-core:pack-native-candidate` and
+install the resulting `dist/governance-core-candidate/anarchitects-governance-core-0.4.4.tgz`
+in an isolated npm project. The archive includes the native addon and the
+existing named imports and TypeScript declarations. See the [candidate qualification and rollback instructions](https://github.com/anarchitects/anarchitecture-community/blob/main/docs/governance/cargo-workspace.md#pack-and-qualify-the-local-npm-candidate).
+
 ## Overview
 
 `@anarchitects/governance-core` defines the canonical Governance model for the
