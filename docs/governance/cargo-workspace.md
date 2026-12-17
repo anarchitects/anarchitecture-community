@@ -13,9 +13,8 @@ those projects and their relationship to the existing npm build.
 The crate name returned 404 from crates.io on 16 December 2026. Recheck
 availability before publication. Each Cargo manifest disables publication.
 The native library normalizes adapter results, evaluates the built-in rule
-pack and assembles assessment artifacts. The private binding exposes its pack
-ID, and the npm smoke target compares that ID with the built TypeScript export. The npm package continues to ship its TypeScript
-implementation. The [compatibility baseline](core-0.4.4-reference.md)
+pack and assembles assessment artifacts. The private binding exposes the pack ID and the assessment stages used by the
+Node host. The npm package continues to ship its TypeScript implementation. The [compatibility baseline](core-0.4.4-reference.md)
 defines the behavior for the semantic port.
 
 ## Local development
@@ -111,3 +110,39 @@ equivalence and additional host lanes remain outstanding. Before enabling
 them, qualify the actual runner, frozen dependency cache, disjoint outputs,
 failure propagation and checked-out SHA attribution under the repository's
 [CI contract](../main-branch-protection.md).
+
+## Executable rules and extension callbacks
+
+The private [Node assessment host](../../packages/governance/core/host/assessment.mjs)
+accepts the same assessment input and registry created by the 0.4.4 TypeScript
+registration helpers. JavaScript retains the closures, host context, capability
+registry and versioned extension payloads. Rust normalizes adapter input, applies
+built-in policy and exceptions, selects and orders signals, calculates metrics,
+and builds the final assessment. Both the Cargo-only assessment and the Node
+host use the same Rust stages.
+
+Registration, workspace enrichers and rules inside `evaluateRulePack` run in
+sequence. Within each provider phase, the host starts extension rule packs,
+signal providers or metric providers concurrently. It collects their results
+in registration order. A thrown error or rejected promise rejects the assessment
+with the original reason. Registration failures carry the released structured
+diagnostics. The existing JavaScript evaluator and caller-supplied sort
+comparators execute on the host.
+
+To compare the candidate with the released npm implementation on the local
+development lane, run the binding target, then replay the verified archive.
+
+```sh
+NX_NO_CLOUD=true yarn nx run governance-core:test-native-binding
+node tools/fixtures/verify-governance-core-reference.mjs /tmp/governance-core-0.4.4.tgz --native
+```
+
+The Cargo-only entry point reports an error for an executable registry with a
+host context. Registered callbacks and opaque expansion payloads can contain
+JavaScript functions in the Node host. The host also retains custom violation
+details. A function inside conformance finding metadata survives on the signal
+returned by 0.4.4. The private candidate raises a `TypeError` when that metadata
+crosses into native assessment for signal derivation. Before switching this
+input to native execution, the npm facade must retain the released behavior or
+obtain separate owner review for a versioned migration. The published entry
+point continues to use the TypeScript implementation.

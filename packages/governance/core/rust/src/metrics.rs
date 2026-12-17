@@ -158,7 +158,9 @@ pub fn recommendations(findings: &[Value], metrics: &[Value]) -> Vec<Value> {
     }
     if metrics
         .iter()
-        .any(|m| m["id"] == "dependency-complexity" && m["score"].as_f64().unwrap_or(100.0) < 60.0)
+        .find(|m| m["id"] == "dependency-complexity")
+        .and_then(|m| m["score"].as_f64())
+        .is_some_and(|score| score < 60.0)
     {
         items.push(json!({
             "id": "reduce-dependency-complexity",

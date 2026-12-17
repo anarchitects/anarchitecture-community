@@ -283,13 +283,21 @@ pub fn policy_signals(violations: &[Value], created_at: &str) -> Vec<Value> {
     out.sort_by(compare);
     out
 }
-/// Keep the first occurrence of each signal ID and return the released sort order.
-pub fn merge_signals(groups: impl IntoIterator<Item = Value>) -> Vec<Value> {
+/// Select the first occurrence per ID in report order. A host can use the
+/// indices to keep the original signal objects returned by callbacks.
+pub fn merged_signal_indices(signals: &[Value]) -> Vec<usize> {
     let mut seen = HashSet::new();
-    let mut out: Vec<_> = groups
-        .into_iter()
-        .filter(|s| seen.insert(s["id"].clone()))
+    let mut indices: Vec<_> = (0..signals.len())
+        .filter(|&i| seen.insert(&signals[i]["id"]))
         .collect();
-    out.sort_by(compare);
-    out
+    indices.sort_by(|&a, &b| compare(&signals[a], &signals[b]));
+    indices
+}
+
+pub fn merge_signals(groups: impl IntoIterator<Item = Value>) -> Vec<Value> {
+    let mut signals: Vec<_> = groups.into_iter().collect();
+    merged_signal_indices(&signals)
+        .into_iter()
+        .map(|i| signals[i].take())
+        .collect()
 }
