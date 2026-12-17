@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { RegistryPending } from './registry-readback.mjs';
 import {
   assert,
   sha256,
@@ -111,6 +112,8 @@ async function remoteDigest(url, allowedHost) {
     cache: 'no-store',
     signal: AbortSignal.timeout(60_000),
   });
+  if (r.status === 404)
+    throw new RegistryPending(`Archive not yet visible at ${parsed.pathname}`);
   assert(r.ok, `Cannot verify published archive: ${r.status}`);
   const bytes = await r.arrayBuffer();
   assert(bytes.byteLength < 128 * 1024 * 1024, 'Oversized publication');
@@ -133,13 +136,27 @@ async function nativeProvenance(artifactId) {
   );
   return proof;
 }
-export async function publication(p, artifactId) {
+export async function publication(p, artifactId, acknowledgement) {
   if (p.channel === 'github') return { missing: [] };
   if (p.channel === 'cargo') return readCrate(p.files);
   const data = await registry(p);
+  const channels = data?.['dist-tags'] ?? {};
+  for (const [name, before] of Object.entries(
+    acknowledgement?.featureChannels ?? {},
+  ))
+    assert(
+      (channels[name] ?? null) === before,
+      'Maintenance mutation changed a feature channel',
+    );
+  if (acknowledgement && channels[p.distTag] !== undefined)
+    assert(
+      channels[p.distTag] === p.version ||
+        channels[p.distTag] === acknowledgement.previousDistTag,
+      'Unexpected npm channel change after upload',
+    );
   if (p.provenanceCommit)
     assert(
-      data?.['dist-tags']?.latest === '0.4.4',
+      channels.latest === '0.4.4',
       'Reconcile the portable npm latest channel before native publication',
     );
   if (!data) return { missing: p.files };
@@ -148,9 +165,14 @@ export async function publication(p, artifactId) {
     if (!version)
       return {
         missing: p.files,
-        distTag: data['dist-tags']?.[p.distTag],
-        channels: data['dist-tags'] ?? {},
+        distTag: channels[p.distTag],
+        channels,
       };
+    if (p.provenanceCommit)
+      assert(
+        version.dist.integrity === nativeIntegrity,
+        'Native npm integrity mismatch',
+      );
     assert(
       version.name === p.name &&
         version.version === p.version &&
@@ -158,14 +180,9 @@ export async function publication(p, artifactId) {
           p.files[0].sha256,
       'Published npm bytes differ from approved archive',
     );
-    if (p.provenanceCommit)
-      assert(
-        version.dist.integrity === nativeIntegrity,
-        'Native npm integrity mismatch',
-      );
     return {
       missing: [],
-      distTag: data['dist-tags']?.[p.distTag],
+      distTag: channels[p.distTag],
       integrity: version.dist.integrity,
       attestations: version.dist.attestations ?? null,
       ...(p.provenanceCommit
@@ -173,7 +190,7 @@ export async function publication(p, artifactId) {
             provenance: await nativeProvenance(artifactId),
           }
         : {}),
-      channels: data['dist-tags'] ?? {},
+      channels,
     };
   }
   const files = data.releases[p.version] ?? [];
@@ -197,6 +214,18 @@ export async function publication(p, artifactId) {
       );
   }
   return { missing };
+}
+export async function verifyPublication(p, artifactId, acknowledgement) {
+  const state = await publication(p, artifactId, acknowledgement);
+  if (state.missing.length)
+    throw new RegistryPending(
+      `Publication incomplete for ${p.tag}: missing ${state.missing.map((f) => f.name).join(', ')}`,
+    );
+  if (p.channel === 'npm' && state.distTag !== p.version)
+    throw new RegistryPending(
+      `Publication incomplete for ${p.tag}: waiting for npm tag ${p.distTag}`,
+    );
+  return state;
 }
 export async function freshHistory(p) {
   const tags = (
@@ -574,7 +603,7 @@ export async function execute({
           inspection.cargo,
           env.COMMUNITY_GOVERNANCE_CRATES_TOKEN,
         );
-        return readCrate(p.files);
+        return { uploadAcknowledged: true };
       }
       const cleanEnv = {
         ...env,
@@ -634,6 +663,19 @@ export async function execute({
           'Registry state changed',
         );
         execFileSync('npm', args, { env: cleanEnv, stdio: 'inherit' });
+        if (op.kind === 'publish')
+          return {
+            uploadAcknowledged: true,
+            previousDistTag: state.distTag ?? null,
+            ...(record.line === 'nest11'
+              ? {
+                  featureChannels: {
+                    latest: state.channels?.latest ?? null,
+                    next: state.channels?.next ?? null,
+                  },
+                }
+              : {}),
+          };
       } else if (p.channel === 'pypi') {
         assert(op.kind === 'publish', 'Unsupported Python mutation');
         for (const file of state.missing)
@@ -666,7 +708,7 @@ export async function execute({
         );
       return after;
     },
-    verify: async (p, action) => {
+    verify: async (p, action, acknowledgement) => {
       const tag = await tagIdentity(p.tag);
       assert(tag?.commit === record.candidate.commit, 'Final tag mismatch');
       if (action === 'release') {
@@ -681,12 +723,7 @@ export async function execute({
           },
         };
       }
-      const state = await publication(p, artifactId);
-      assert(
-        state.missing.length === 0 &&
-          (p.channel !== 'npm' || state.distTag === p.version),
-        'Publication incomplete',
-      );
+      const state = await verifyPublication(p, artifactId, acknowledgement);
       return {
         tag,
         publication: state,

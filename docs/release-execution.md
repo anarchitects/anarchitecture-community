@@ -194,6 +194,14 @@ See [GitHub's queue announcement](https://github.blog/changelog/2026-05-07-githu
   attestation metadata are retained; this does not assert that an older manually
   uploaded version has provenance. Resolve missing or unacceptable provenance with
   the owner before accepting such a recovery.
+- After npm or crates.io acknowledges an upload, the controller saves a partial
+  receipt before checking the registry. It checks immediately and polls every
+  30 seconds for up to 15 minutes while expected evidence propagates. This includes
+  the public archive, Cargo index entry, npm channel and any required signed
+  provenance. A conflicting checksum, invalid provenance or authorization error
+  stops verification immediately. If the window expires, the partial receipt
+  identifies the outstanding check. Retain it and reconcile the existing release
+  against the same record before authorizing any further upload.
 - Preparation artifacts and receipts request 90-day retention, subject to effective
   repository limits. Preserve them and their hashes in the owner's durable release
   evidence store **before expiry**, through publication and recovery. #722 must
