@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as governanceCore from '@anarchitects/governance-core';
+import { buildGovernanceAssessmentArtifacts } from '@anarchitects/governance-core';
 import type {
   GovernanceLoadedExtension,
   GovernanceWorkspaceAdapter,
@@ -11,17 +11,22 @@ import type {
 
 import { runAgovAssess, runAgovCheck } from './check.js';
 
+vi.mock(import('@anarchitects/governance-core'), async (importOriginal) => {
+  const core = await importOriginal();
+  return {
+    ...core,
+    buildGovernanceAssessmentArtifacts: vi.fn(
+      core.buildGovernanceAssessmentArtifacts,
+    ),
+  };
+});
+
 describe('agov check/assess assessment pipeline', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
+  beforeEach(() => {
+    vi.mocked(buildGovernanceAssessmentArtifacts).mockClear();
   });
 
   it('runAgovAssess uses Core artifact assembly', async () => {
-    const buildArtifactsSpy = vi.spyOn(
-      governanceCore,
-      'buildGovernanceAssessmentArtifacts',
-    );
-
     const result = await runAgovAssess({
       workspacePath: fixturePath(
         '../tests/fixtures/manual-workspace/demo-workspace.json',
@@ -31,18 +36,13 @@ describe('agov check/assess assessment pipeline', () => {
       ),
     });
 
-    expect(buildArtifactsSpy).toHaveBeenCalledTimes(1);
+    expect(buildGovernanceAssessmentArtifacts).toHaveBeenCalledTimes(1);
     expect(result.command).toBe('assess');
     expect(result.assessment.workspace.name).toBe('demo');
     expect(result.artifacts.assessment).toBe(result.assessment);
   });
 
   it('runAgovCheck reuses the assess/artifact pipeline', async () => {
-    const buildArtifactsSpy = vi.spyOn(
-      governanceCore,
-      'buildGovernanceAssessmentArtifacts',
-    );
-
     const result = await runAgovCheck({
       workspacePath: fixturePath(
         '../tests/fixtures/manual-workspace/demo-workspace.json',
@@ -52,7 +52,7 @@ describe('agov check/assess assessment pipeline', () => {
       ),
     });
 
-    expect(buildArtifactsSpy).toHaveBeenCalledTimes(1);
+    expect(buildGovernanceAssessmentArtifacts).toHaveBeenCalledTimes(1);
     expect(result.command).toBe('check');
     expect(result.success).toBe(true);
   });

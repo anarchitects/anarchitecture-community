@@ -182,7 +182,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@anarchitects/governance-core@npm:^0.4.5, @anarchitects/governance-core@workspace:packages/governance/core":
+"@anarchitects/governance-core@npm:^0.4.5":
+  version: 0.4.5
+  resolution: "@anarchitects/governance-core@npm:0.4.5"
+  checksum: 10c0/9079ecb807652998eb09376a23d84b037f2ef3b4c8de579dbc7792dc93e4ae0b633c101b6602c86d16dd0476adc295817c156d16dad8c458e7f3ee346ff661c5
+  languageName: node
+  linkType: hard
+
+"@anarchitects/governance-core@workspace:packages/governance/core":
   version: 0.0.0-use.local
   resolution: "@anarchitects/governance-core@workspace:packages/governance/core"
   languageName: unknown
