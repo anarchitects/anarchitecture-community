@@ -25,8 +25,9 @@ The first check hashes the archive, imports the package by its public name in a
 temporary consumer, follows the released root declarations, and replays the
 cases. The Nx test exercises the same cases against the checkout. This
 distinction matters because the Community lock resolves Core through the
-workspace. The expected release result is 330 named exports and 24 cases,
-including nine workspace normalization cases.
+workspace. The expected release result is 330 named exports and 43 cases.
+The native crate replays nine normalization cases and 29 policy, assessment,
+snapshot and handoff cases. Five cases exercise host registration and capabilities.
 
 ## Public surface and migration boundary
 
@@ -75,8 +76,9 @@ Most operations call the named public export directly. `listCapabilities`
 constructs a registry from the first argument and calls `list()`.
 `registeredRulePacks` registers one async rule pack per supplied ID, calls
 `evaluateGovernanceRulePacks` and uses the boolean argument to request a rejected
-callback. The fixtures store its outputs and structured errors as data. These
-operations are test scenarios, not public package exports.
+callback. The fixtures store its outputs and structured errors as data. `evaluateCorePack`
+invokes the shipped `coreBuiltInRulePack` through `evaluateRulePack`. Assessment
+cases encode the host's optional `asOf` date as an ISO timestamp.
 
 The cases capture the following release behavior.
 
