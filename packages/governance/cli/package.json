@@ -1,6 +1,6 @@
 {
   "name": "@anarchitects/governance-cli",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "description": "Platform-independent standalone Governance CLI that orchestrates Anarchitects Governance Core contracts outside Nx.",
   "license": "Apache-2.0",
   "type": "module",
@@ -55,7 +55,7 @@
     "// targets": "to see all targets run: nx show project governance-cli --web"
   },
   "dependencies": {
-    "@anarchitects/governance-core": "^0.4.4",
+    "@anarchitects/governance-core": "^0.4.5",
     "yaml": "^2.8.1"
   }
 }

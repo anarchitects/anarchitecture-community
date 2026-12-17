@@ -327,6 +327,31 @@ def reconcile(artifacts, source, destination):
     return written
 
 
+def rehearse(artifacts, out, scratch):
+    crate = out / artifacts[0]["filename"]
+    npm = out / artifacts[1]["filename"]
+    registry = scratch / "local-registry"
+    require(
+        reconcile(artifacts[:1], out, registry) == [crate.name],
+        "First archive write failed",
+    )
+    require(
+        reconcile(artifacts, out, registry) == [npm.name],
+        "Partial retry rewrote existing bytes",
+    )
+    require(
+        reconcile(artifacts, out, registry) == [],
+        "Lost acknowledgement caused duplicate write",
+    )
+    (registry / crate.name).write_bytes(b"conflicting fixture")
+    try:
+        reconcile(artifacts, out, registry)
+    except ValueError as exc:
+        require(str(exc).startswith("Conflicting existing bytes:"), str(exc))
+    else:
+        raise ValueError("Conflicting registry bytes were accepted")
+
+
 def prepare(qualified, prior, out):
     require(run("node", "--version") == "v24.24.0", "Use the qualified Node 24.24.0")
     run(
@@ -400,26 +425,7 @@ def prepare(qualified, prior, out):
             prior,
             log=out / "npm-qualification.log",
         )
-        registry = scratch / "local-registry"
-        require(
-            reconcile(artifacts[:1], out, registry) == [crate.name],
-            "First archive write failed",
-        )
-        require(
-            reconcile(artifacts, out, registry) == [npm.name],
-            "Partial retry rewrote existing bytes",
-        )
-        require(
-            reconcile(artifacts, out, registry) == [],
-            "Lost acknowledgement caused duplicate write",
-        )
-        (registry / crate.name).write_bytes(b"conflicting fixture")
-        try:
-            reconcile(artifacts, out, registry)
-        except ValueError as exc:
-            require(str(exc).startswith("Conflicting existing bytes:"), str(exc))
-        else:
-            raise ValueError("Conflicting registry bytes were accepted")
+        rehearse(artifacts, out, scratch)
     receipt = {
         "source": preview["source"],
         "tree": preview["tree"],
@@ -467,11 +473,134 @@ def prepare(qualified, prior, out):
     print(out / "receipt.json", digest(out / "receipt.json"))
 
 
+def prepare_portable(source, out):
+    """Derive a qualified successor from the exact #808 archives."""
+    parent = digest(source / "receipt.json")
+    require(
+        parent == "5086a3a14ba066807d78c798c84c39c20baf5ef8ea62e1095029eb907ddd8692",
+        "Wrong #808 input receipt",
+    )
+    receipt = json.loads((source / "receipt.json").read_text())
+    crate, npm = receipt["artifacts"]
+    require(not out.exists(), "Use a new handoff directory")
+    require(
+        run("node", "--version") == "v24.24.0"
+        and run("uname", "-sm") == "Darwin arm64",
+        "Use the qualified native producer lane",
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent) as temp:
+        scratch = Path(temp)
+        bundle = scratch / "bundle"
+        (bundle / "inputs").mkdir(parents=True)
+        for file, expected in [
+            ("versions.json", receipt["versionPreviewSha256"]),
+            ("cargo-staging.patch", receipt["cargoStagingPatchSha256"]),
+            (crate["filename"], crate["sha256"]),
+        ]:
+            require(digest(source / file) == expected, "Wrong input: " + file)
+            shutil.copyfile(source / file, bundle / file)
+        prior = bundle / "inputs/published-0.4.4.tgz"
+        shutil.copyfile(source / "inputs" / prior.name, prior)
+        require(
+            integrity(prior) == receipt["compatibility"]["rollbackIntegrity"],
+            "Wrong rollback archive",
+        )
+        original = source / npm["filename"]
+        require(digest(original) == npm["sha256"], "Wrong native input")
+        stage = unpack(original, scratch / "original")
+        manifest = json.loads((stage / "package.json").read_text())
+        for field in ("os", "cpu", "engines"):
+            del manifest[field]
+        manifest["main"] = manifest["module"] = "./dist/index.js"
+        manifest["exports"]["."] = {
+            "types": manifest["types"],
+            "node-addons": "./host/portable-entry.mjs",
+            "default": manifest["main"],
+        }
+        write_json(stage / "package.json", manifest)
+        shutil.copyfile(TOOLS / "portable-entry.mjs", stage / "host/portable-entry.mjs")
+        readme = stage / "README.md"
+        intro, overview = readme.read_text().split("## Overview", 1)
+        title = intro.split("On macOS", 1)[0]
+        readme.write_text(
+            title
+            + f"""Install the retained archive with `npm install /path/to/{npm["filename"]}`.
+The package uses the prebuilt addon on macOS arm64 with Node 24.24.0 when
+native addons and synchronous ESM loading are enabled. Other Node environments
+use the JavaScript implementation. Both expose the same named imports and
+declarations and install without a compiler. To roll back, install
+`@anarchitects/governance-core@0.4.4`.
+
+## Overview"""
+            + overview
+        )
+        [packed] = json.loads(
+            run(
+                "npm",
+                "pack",
+                "--json",
+                "--ignore-scripts",
+                "--pack-destination",
+                bundle,
+                cwd=stage,
+            )
+        )
+        require(
+            packed["filename"] == npm["filename"], "Portable npm coordinate changed"
+        )
+        archive = bundle / npm["filename"]
+        final = unpack(archive, scratch / "final")
+        files = inventory(final)
+        changed = {
+            p
+            for p in files.keys() | npm["files"].keys()
+            if files.get(p) != npm["files"].get(p)
+        }
+        require(
+            changed == {"host/portable-entry.mjs", "package.json", "README.md"},
+            "Unexpected change to the qualified implementation",
+        )
+        receipt["portable"] = {
+            "parentReceiptSha256": parent,
+            "inputNpmSha256": npm["sha256"],
+        }
+        npm.update(sha256=digest(archive), integrity=integrity(archive), files=files)
+        check_npm_readme(final, archive, prior, scratch)
+        log = bundle / "npm-qualification.log"
+        try:
+            run(
+                "node",
+                TOOLS / "qualify-npm-candidate.mjs",
+                archive,
+                prior,
+                "--portable",
+                log=log,
+            )
+        except subprocess.CalledProcessError:
+            print(log.read_text(), file=sys.stderr)
+            raise
+        receipt["compatibility"]["qualificationLogSha256"] = digest(
+            bundle / "npm-qualification.log"
+        )
+        for file in [
+            *receipt["producerFiles"],
+            "portable-entry.mjs",
+            "verify-portable-entry.mjs",
+        ]:
+            receipt["producerFiles"][file] = digest(TOOLS / file)
+        rehearse(receipt["artifacts"], bundle, scratch)
+        write_json(bundle / "receipt.json", receipt)
+        bundle.rename(out)
+    print(out / "receipt.json", digest(out / "receipt.json"))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     for command, args in [
         ("prepare", ["qualified", "prior", "out"]),
+        ("prepare-portable", ["source", "out"]),
         ("recover-local", ["receipt", "sha256", "directory"]),
     ]:
         sub = commands.add_parser(command)
@@ -480,6 +609,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.action == "prepare":
         prepare(*(Path(p).resolve() for p in [args.qualified, args.prior, args.out]))
+    elif args.action == "prepare-portable":
+        prepare_portable(Path(args.source).resolve(), Path(args.out).resolve())
     else:
         receipt = Path(args.receipt).resolve()
         require(digest(receipt) == args.sha256, "Receipt digest mismatch")

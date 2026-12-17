@@ -1,6 +1,6 @@
 {
   "name": "@anarchitects/governance-adapter-dbt",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "dbt Governance adapter package boundary for future discovery, loading, validation, normalization, and metadata preservation.",
   "license": "Apache-2.0",
   "type": "module",
@@ -59,7 +59,7 @@
     "// targets": "to see all targets run: nx show project governance-adapter-dbt --web"
   },
   "dependencies": {
-    "@anarchitects/governance-core": "^0.4.4",
+    "@anarchitects/governance-core": "^0.4.5",
     "yaml": "^2.8.1"
   }
 }
