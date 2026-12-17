@@ -266,5 +266,16 @@
       "nest-angular-split-backend",
       "nest-angular-split-frontend"
     ]
+  },
+  "resolutions": {
+    "@anarchitects/editorjs-core@npm:^0.0.1": "workspace:packages/editorjs/core",
+    "@anarchitects/editorjs-html@npm:^0.0.3": "workspace:packages/editorjs/html",
+    "@anarchitects/editorjs-tool-header@npm:^0.0.1": "workspace:packages/editorjs/tool-header",
+    "@anarchitects/editorjs-tool-image@npm:^0.0.1": "workspace:packages/editorjs/tool-image",
+    "@anarchitects/editorjs-tool-list@npm:^0.0.1": "workspace:packages/editorjs/tool-list",
+    "@anarchitects/editorjs-tool-paragraph@npm:^0.0.1": "workspace:packages/editorjs/tool-paragraph",
+    "@anarchitects/editorjs-tool-quote@npm:^0.0.1": "workspace:packages/editorjs/tool-quote",
+    "@anarchitects/governance-adapter-dbt@npm:^0.1.11": "workspace:packages/governance/adapter-dbt",
+    "@anarchitects/governance-extension-dbt@npm:^0.1.12": "workspace:packages/governance/extension-dbt"
   }
 }

@@ -34,9 +34,22 @@ const pin = JSON.parse(
   readFileSync(path.join(projects, 'core/tests/conformance/v1/release.json')),
 );
 const [candidateArg, priorArg, mode, ...extra] = process.argv.slice(2);
+const published = mode === '--published';
+const linuxFallback =
+  published && process.platform === 'linux' && process.arch === 'x64';
+if (published)
+  assert.ok(
+    process.version === 'v24.24.0' &&
+      (linuxFallback ||
+        (process.platform === 'darwin' && process.arch === 'arm64')),
+    'Use Node 24.24.0 on macOS arm64 or Linux x64 for the #810 consumer check.',
+  );
 assert.ok(
-  candidateArg && priorArg && (!mode || mode === '--portable') && !extra.length,
-  'Pass the candidate tarball and released 0.4.4 tarball, optionally followed by --portable.',
+  candidateArg &&
+    priorArg &&
+    (!mode || mode === '--portable' || published) &&
+    !extra.length,
+  'Pass the Core tarball and released 0.4.4 tarball, optionally followed by --portable or --published.',
 );
 const [candidate, prior] = [candidateArg, priorArg].map((p) => path.resolve(p));
 const integrity = (file) =>
@@ -76,7 +89,16 @@ const manifest = {
     '@nx/devkit': '24.0.6',
     typescript: '6.0.3',
   },
-  overrides: { [coreName]: '$' + coreName },
+  // The Nx packages pin Core 0.4.1. Override only those external packages
+  // for the compatibility probe; the six admitted consumers must resolve
+  // the registry release under their own dependency ranges.
+  overrides: published
+    ? {
+        '@anarchitects/nx-governance': { [coreName]: '$' + coreName },
+        '@anarchitects/governance-adapter-nx': { [coreName]: '$' + coreName },
+        '@anarchitects/governance-extension-nx': { [coreName]: '$' + coreName },
+      }
+    : { [coreName]: '$' + coreName },
 };
 
 function run(command, args, options = {}) {
@@ -89,15 +111,40 @@ function run(command, args, options = {}) {
 }
 
 function install(archive) {
-  manifest.dependencies[coreName] = 'file:' + archive;
+  const version = archive === prior ? pin.version : '0.4.5';
+  manifest.dependencies[coreName] = published ? version : 'file:' + archive;
   json(manifestFile, manifest);
   run(process.execPath, [npm, 'install', '--no-audit', '--no-fund'], {
     env: { ...process.env, PATH: bin },
   });
-  const entry = read(path.join(consumer, 'package-lock.json')).packages[
-    'node_modules/' + coreName
-  ];
+  const installed = read(path.join(consumer, 'package-lock.json')).packages;
+  const entry = installed['node_modules/' + coreName];
   assert.equal(entry.integrity, integrity(archive));
+  if (published) {
+    assert.equal(entry.version, version);
+    assert.equal(
+      entry.resolved,
+      `https://registry.npmjs.org/${coreName}/-/governance-core-${version}.tgz`,
+    );
+    for (const project of packages) {
+      const name = '@anarchitects/governance-' + project;
+      const wanted = manifest.dependencies[name];
+      const actual = installed['node_modules/' + name];
+      if (wanted.startsWith('file:')) {
+        assert.ok(actual.resolved.startsWith('file:'));
+        assert.equal(
+          path.resolve(consumer, actual.resolved.slice(5)),
+          wanted.slice(5),
+        );
+      } else {
+        assert.equal(actual.version, wanted);
+        assert.equal(
+          new URL(actual.resolved).origin,
+          'https://registry.npmjs.org',
+        );
+      }
+    }
+  }
   for (const name of [
     ...packages.map((p) => '@anarchitects/governance-' + p),
     '@anarchitects/nx-governance',
@@ -112,6 +159,37 @@ function install(archive) {
       path.join(coreDir, 'package.json'),
       name,
     );
+  }
+}
+
+function verifyWorkspaceConsumers() {
+  const files = readdirSync(coreDir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      path.relative(coreDir, path.join(entry.parentPath, entry.name)),
+    );
+  const checked = new Set();
+  for (const project of packages) {
+    const resolveFromProject = createRequire(
+      path.join(projects, project, 'package.json'),
+    );
+    const installedDir = path.dirname(
+      resolveFromProject.resolve(coreName + '/package.json'),
+    );
+    assert.notEqual(
+      realpathSync(installedDir),
+      realpathSync(path.join(projects, 'core')),
+      project,
+    );
+    if (checked.has(installedDir)) continue;
+    for (const file of files)
+      assert.ok(
+        readFileSync(path.join(installedDir, file)).equals(
+          readFileSync(path.join(coreDir, file)),
+        ),
+        project + ': ' + file,
+      );
+    checked.add(installedDir);
   }
 }
 
@@ -208,6 +286,7 @@ function exercise(native) {
   ]);
   function invoke(label, args, options, expectedExit = 0) {
     const trace = path.join(scratch, label + '-' + native + '.jsonl');
+    rmSync(trace, { force: true });
     let output;
     try {
       output = run(process.execPath, args, {
@@ -251,7 +330,7 @@ function exercise(native) {
       assert.equal(
         existsSync(trace),
         false,
-        label + ' rollback must use the released JS',
+        label + ' must use the released JavaScript',
       );
     return output;
   }
@@ -355,6 +434,7 @@ try {
   }
   fixtures();
   install(candidate);
+  if (published) verifyWorkspaceConsumers();
   for (const file of ['LICENSE', 'NOTICE', 'README.md', 'dist/index.d.ts'])
     assert.ok(existsSync(path.join(coreDir, file)), file);
   const referenceDir = path.join(scratch, 'reference');
@@ -376,18 +456,37 @@ try {
     host,
     host.buildGovernanceAssessmentArtifacts,
   );
-  if (mode === '--portable') {
+  if (mode === '--portable' || published) {
     const verify = path.join(import.meta.dirname, 'verify-portable-entry.mjs');
     for (const args of [
       ['--no-addons', verify, consumer],
-      [verify, consumer, '--reject-addon'],
+      ...(linuxFallback ? [] : [[verify, consumer, '--reject-addon']]),
       [verify, consumer, 'linux', 'x64', process.version],
       [verify, consumer, 'darwin', 'x64', process.version],
       [verify, consumer, 'darwin', 'arm64', 'v22.0.0'],
     ])
       process.stdout.write(run(process.execPath, args));
   }
-  const observed = exercise(true);
+  const observed = exercise(!linuxFallback);
+  if (published) {
+    console.log('Current Community packages passed with registry Core 0.4.5.');
+    // The source packages require ^0.4.5. Exercise the consumer rollback with
+    // the published companion versions that support both Core versions.
+    for (const [project, version] of Object.entries({
+      cli: '0.6.1',
+      'adapter-typescript': '0.4.2',
+      'extension-typescript': '0.2.2',
+      'adapter-dbt': '0.1.10',
+      'extension-dbt': '0.1.11',
+      'runtime-dbt': '0.1.8',
+    }))
+      manifest.dependencies['@anarchitects/governance-' + project] = version;
+    install(candidate);
+    assert.deepEqual(exercise(!linuxFallback), observed);
+    console.log(
+      'Published Community packages passed with registry Core 0.4.5.',
+    );
+  }
   install(prior);
   assert.deepEqual(exercise(false), observed);
   console.log(

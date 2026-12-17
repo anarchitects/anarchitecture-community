@@ -204,3 +204,6 @@ receipt, and investigate persistent disagreement before authorizing a missing
 upload. npm readback checks the archive, channel and signed provenance for
 the owner-approved publish dispatch of that record. #809 owns the protected
 runs, release receipts and clean installs from the live registries.
+
+For the six Community consumers admitted after publication, follow the
+[0.4.5 consumer transition and rollback guide](./core-consumer-transition.md).
