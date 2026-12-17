@@ -192,3 +192,6 @@ dbt artifacts. This npm qualification covers the Node side of the process
 contract. A Node-independent Python distribution or WASM binding would need
 a separately qualified runtime, install path, and end-to-end conformance tests.
 See the [Python host and companion boundary](dbt-governance-host.md).
+
+For the versioned crate and npm archives, their Nx version preview and the
+interrupted-delivery rehearsal, follow the [Governance Core release candidate guide](release-candidates.md).
