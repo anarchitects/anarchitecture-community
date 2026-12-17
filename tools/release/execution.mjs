@@ -5,6 +5,8 @@ import { resolve, sep } from 'node:path';
 import { validateLineRecord, MAINTENANCE_BRANCH } from './lines.mjs';
 import { validateSsrCertification } from './certification-contract.mjs';
 
+import { validateGovernance, receiptDigest } from './governance.mjs';
+
 export const REPOSITORY = 'anarchitects/anarchitecture-community';
 export const OWNER = Object.freeze({ login: 'vrxj81', id: 5003361 });
 export const SHA = /^[a-f0-9]{40}$/;
@@ -80,7 +82,7 @@ export function validateRecord(record) {
       'Invalid project/tag/version',
     );
     assert(
-      ['npm', 'pypi', 'github'].includes(p.channel) &&
+      ['npm', 'pypi', 'github', 'cargo'].includes(p.channel) &&
         typeof p.name === 'string',
       'Invalid distribution identity',
     );
@@ -134,6 +136,7 @@ export function validateRecord(record) {
       );
     assert(Array.isArray(p.dependencies), 'Missing publication closure');
   }
+  validateGovernance(record);
   return record;
 }
 
@@ -177,6 +180,37 @@ export function verifyFiles(record, directory) {
       bytes.length === evidence.size && sha256(bytes) === evidence.sha256,
       'Consumer lock changed',
     );
+  }
+  if (record.governance) {
+    const evidence = (name, digest) => {
+      const file = resolve(directory, 'evidence/governance', name);
+      assert(
+        realpathSync(file).startsWith(realpathSync(directory) + sep) &&
+          lstatSync(file).isFile(),
+        'Unsafe Governance evidence path',
+      );
+      const bytes = readFileSync(file);
+      assert(sha256(bytes) === digest, 'Governance evidence digest mismatch');
+      return bytes;
+    };
+    const receipt = JSON.parse(evidence('receipt.json', receiptDigest));
+    const preview = JSON.parse(
+      evidence('versions.json', receipt.versionPreviewSha256),
+    );
+    const effects = Object.entries(preview.npm.projectsVersionData).filter(
+      ([, v]) => v.newVersion,
+    );
+    assert(
+      effects.length === Object.keys(record.governance.effects).length &&
+        effects.every(
+          ([project, v]) =>
+            record.governance.effects[project]?.from === v.currentVersion &&
+            record.governance.effects[project]?.to === v.newVersion,
+        ),
+      'Recorded Nx effects differ from the approved preview',
+    );
+    const log = evidence('qualification.log', record.governance.qualification);
+    assert(log.length > 0, 'Missing protected qualification evidence');
   }
   if (record.schema === 2) {
     const path = 'evidence/nest-angular-ssr-certification/result.json';
@@ -252,7 +286,7 @@ export function validateArtifactSource(artifact, run, record) {
 export async function planRecord(record, request, service) {
   validateRecord(record);
   assert(
-    ['release', 'publish', 'channel'].includes(request.action),
+    ['release', 'publish', 'channel', 'reconcile'].includes(request.action),
     'Invalid action',
   );
   let selected =
@@ -260,6 +294,26 @@ export async function planRecord(record, request, service) {
       ? record.packages
       : record.packages.filter((p) => p.tag === request.tag);
   assert(selected.length > 0, 'Tag is outside approved scope');
+  assert(
+    request.action !== 'reconcile' || record.governance,
+    'Readback requires a Governance record',
+  );
+  if (record.governance) {
+    assert(
+      request.action !== 'channel',
+      'The approved native npm release is confined to next',
+    );
+    if (['publish', 'reconcile'].includes(request.action)) {
+      const release = await service.release(request.tag);
+      assert(
+        release &&
+          !release.draft &&
+          release.recordDigest === request.digest &&
+          release.artifactId === request.artifactId,
+        'Governance publication needs its exact approved release',
+      );
+    }
+  }
   if (request.action === 'channel' && record.schema === 2) {
     assert(
       selected.length === 1 &&
@@ -315,7 +369,13 @@ export async function planRecord(record, request, service) {
         await service.dependency(dependency);
       const state = await service.publication(p);
       // service.publication verifies every existing archive byte before returning.
-      if (request.action === 'channel') {
+      if (request.action === 'reconcile') {
+        assert(
+          state.missing.length === 0 &&
+            (p.channel !== 'npm' || state.distTag === p.version),
+          'Registry readback incomplete',
+        );
+      } else if (request.action === 'channel') {
         assert(
           p.channel === 'npm' && state.missing.length === 0,
           'Channel moves require an existing verified npm version',

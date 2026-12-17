@@ -4,6 +4,7 @@ import json
 from pathlib import Path, PurePosixPath
 import sys
 import tarfile
+import tomllib
 import zipfile
 import fnmatch
 
@@ -35,6 +36,21 @@ def audit(filename):
             raise ValueError("Unsafe archive path")
     result = {"inventory": [{"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
                             for name, data in sorted(files.items())]}
+    if path.suffix == ".crate":
+        prefix = path.stem + "/"
+        manifest = tomllib.loads(files[prefix + "Cargo.toml"].decode())
+        package = manifest["package"]
+        result["cargo"] = {
+            "name": package["name"], "vers": package["version"],
+            "description": package["description"], "license": package["license"],
+            "repository": package["repository"], "rust_version": package["rust-version"],
+            "readme": files[prefix + package["readme"]].decode(), "readme_file": package["readme"],
+            "features": manifest["features"], "authors": [], "keywords": [], "categories": [],
+            "deps": [{"name": name, "version_req": dep["version"], "features": dep.get("features", []),
+                      "optional": False, "default_features": dep.get("default-features", True),
+                      "target": None, "kind": "normal", "registry": None, "explicit_name_in_toml": None}
+                     for name, dep in manifest["dependencies"].items()],
+        }
     if "package/package.json" in files:
         result["manifest"] = json.loads(files["package/package.json"])
         result["readme"] = hashlib.sha256(files["package/README.md"]).hexdigest()
