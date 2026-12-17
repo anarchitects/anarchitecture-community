@@ -131,3 +131,52 @@ final candidate, bind the retained bytes to that evidence, and obtain owner
 approval for the exact versions, digests and channels. Source or artifact
 changes require renewed verification. Consumer adoption remains with the
 respective owners.
+
+### Protected handoff for #809
+
+Prepare the ordinary version request on a clean checkout with
+`--projects=governance-core`. Supply compatibility reviews for Core and
+all seven Nx dependents, plus `governance-core-rust` with
+`minimumBump: none` and the owner's first-publication evidence. Review the
+generated manifests, changelogs, Python runtime pin and Core's `next` channel.
+The two Core archives are the publication scope. The seven dependent version
+changes are recorded for owner review and need their own publication decisions.
+
+Include these exact files from the retained #808 handoff under
+`.release/governance-808/` in the version PR. The producer uses the files
+from the reviewed Git tree.
+
+- `receipt.json`, `versions.json`, `cargo-staging.patch` and `npm-qualification.log`
+- `anarchitects-governance-core-0.0.1.crate` and `anarchitects-governance-core-0.4.5.tgz`
+- `inputs/published-0.4.4.tgz` for the clean-consumer rollback
+
+After integration and successful CI on that exact commit, select
+`governance` in **Prepare release record** and supply the CI run ID. The
+macOS arm64 job uses Node 24.24.0, compares the retained inputs with the
+reviewed receipt, repeats the Cargo and npm version previews, and exercises
+the retained npm archive and rollback with the final dependent packages.
+Review the recorded effects, gates, archive hashes and consumer evidence
+before approving the release dispatch for its artifact ID and record digest.
+
+Configure the npm trusted publisher for this repository,
+`publish-controller.yml` and `community-publish`. For the first crate,
+the approving owner must provision a crates.io credential authorized to
+create the new name as the environment secret `COMMUNITY_GOVERNANCE_CRATES_TOKEN`.
+The controller sends the approved archive as the Cargo publish payload.
+[Cargo registry protocol](https://doc.rust-lang.org/cargo/reference/registry-web-api.html#publish)
+and [npm provenance](https://docs.npmjs.com/generating-provenance-statements/).
+
+Once the approved release dispatch has created both tags and releases,
+dispatch **Publish approved archives** separately for
+`governance-core-rust@0.0.1` and then `governance-core@0.4.5`, using the
+same artifact ID and digest. The npm step checks the crate's public index
+checksum and downloaded bytes before uploading. Native Core goes to `next`
+while portable 0.4.4 serves `latest`.
+
+After an interrupted upload, select `reconcile` for its tag and retained
+record. This runs the read-only review job. An incomplete readback can mean
+registry propagation is pending. Repeat the read, retain the original dispatch
+receipt, and investigate persistent disagreement before authorizing a missing
+upload. npm readback checks the archive, channel and signed provenance for
+the owner-approved publish dispatch of that record. #809 owns the protected
+runs, release receipts and clean installs from the live registries.

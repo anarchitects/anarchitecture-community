@@ -31,8 +31,18 @@ import {
   validateIntegratedRequest,
 } from './lines.mjs';
 
+import {
+  crate,
+  nativeIntegrity,
+  crateVersions,
+  readCrate,
+  uploadCrate,
+  verifyNativeProvenance,
+} from './governance.mjs';
+
 const controllerPaths = [
   'tools/release',
+  'tools/governance-cargo',
   'tools/fixtures',
   'tools/ci',
   '.github/workflows/ci.yml',
@@ -106,9 +116,32 @@ async function remoteDigest(url, allowedHost) {
   assert(bytes.byteLength < 128 * 1024 * 1024, 'Oversized publication');
   return sha256(Buffer.from(bytes));
 }
-export async function publication(p) {
+async function nativeProvenance(artifactId) {
+  const proof = await verifyNativeProvenance();
+  const run = await repoApi('/actions/runs/' + proof.runId);
+  assert(
+    run.path === '.github/workflows/publish-controller.yml' &&
+      run.display_title ===
+        'publish governance-core@0.4.5 · record ' + artifactId,
+    'npm provenance belongs to another release record',
+  );
+  validateApproval(
+    run,
+    await repoApi('/actions/runs/' + proof.runId + '/approvals'),
+    'community-publish',
+    proof.commit,
+  );
+  return proof;
+}
+export async function publication(p, artifactId) {
   if (p.channel === 'github') return { missing: [] };
+  if (p.channel === 'cargo') return readCrate(p.files);
   const data = await registry(p);
+  if (p.provenanceCommit)
+    assert(
+      data?.['dist-tags']?.latest === '0.4.4',
+      'Reconcile the portable npm latest channel before native publication',
+    );
   if (!data) return { missing: p.files };
   if (p.channel === 'npm') {
     const version = data.versions[p.version];
@@ -125,11 +158,21 @@ export async function publication(p) {
           p.files[0].sha256,
       'Published npm bytes differ from approved archive',
     );
+    if (p.provenanceCommit)
+      assert(
+        version.dist.integrity === nativeIntegrity,
+        'Native npm integrity mismatch',
+      );
     return {
       missing: [],
       distTag: data['dist-tags']?.[p.distTag],
       integrity: version.dist.integrity,
       attestations: version.dist.attestations ?? null,
+      ...(p.provenanceCommit
+        ? {
+            provenance: await nativeProvenance(artifactId),
+          }
+        : {}),
       channels: data['dist-tags'] ?? {},
     };
   }
@@ -164,10 +207,13 @@ export async function freshHistory(p) {
   const releases = (await pages('/releases'))
     .filter((r) => !r.draft && r.tag_name.startsWith(p.project + '@'))
     .map((r) => r.tag_name.slice(p.project.length + 1));
-  const data = await registry(p);
-  const registryVersions = data
-    ? Object.keys(p.channel === 'npm' ? data.versions : data.releases)
-    : [];
+  const data = p.channel === 'cargo' ? null : await registry(p);
+  const registryVersions =
+    p.channel === 'cargo'
+      ? await crateVersions()
+      : data
+        ? Object.keys(p.channel === 'npm' ? data.versions : data.releases)
+        : [];
   for (const [key, current] of Object.entries({
     tags,
     releases,
@@ -292,6 +338,30 @@ export async function inspectRequest({
     );
   }
   const branch = record.candidate.branch ?? 'main';
+  if (record.governance) {
+    await sourceProtection('main');
+    const file = await repoApi(
+      '/contents/.release/request.json?ref=' + record.candidate.commit,
+    );
+    assert(
+      file.encoding === 'base64',
+      'Cannot verify integrated Governance request',
+    );
+    const bytes = Buffer.from(file.content, 'base64');
+    assert(
+      sha256(bytes) === record.requestDigest,
+      'Integrated Governance request changed',
+    );
+    const request = JSON.parse(bytes);
+    assert(
+      request.channels?.['governance-core'] === 'next' &&
+        Object.entries(record.governance.effects).every(
+          ([project, effect]) =>
+            request.versions?.[project]?.newVersion === effect.to,
+        ),
+      'Integrated Governance versions or channel differ',
+    );
+  }
   if (record.schema === 2) {
     await sourceProtection('main');
     await sourceProtection(branch);
@@ -376,13 +446,13 @@ export async function inspectRequest({
   assert(run.path === expectedWorkflow, 'Wrong privileged controller');
   return { record, run };
 }
-function readService() {
+function readService(artifactId) {
   return {
     history: freshHistory,
     tag: tagIdentity,
     main: mainCommit,
     branch: branchCommit,
-    publication,
+    publication: (p) => publication(p, artifactId),
     release: async (tag) => {
       const r = await repoApi(`/releases/tags/${encodeURIComponent(tag)}`, {
         missing: true,
@@ -391,7 +461,7 @@ function readService() {
     },
     dependency: async (d) => {
       // Read the dependency version's exact retained bytes, not just its dist-tag.
-      const state = await publication(d);
+      const state = await publication(d, artifactId);
       assert(
         state.missing.length === 0,
         `Publish prerequisite first: ${d.project}@${d.version}`,
@@ -440,7 +510,7 @@ export async function execute({
     );
   await save({ complete: false, results: [] });
   const service = {
-    ...readService(),
+    ...readService(artifactId),
     mutate: async (op) => {
       const p = op.package;
       verifyFiles(record, directory);
@@ -487,7 +557,25 @@ export async function execute({
         });
         return { id: release.id, url: release.html_url };
       }
-      const state = await publication(p);
+      const state = await publication(p, artifactId);
+      if (p.channel === 'cargo') {
+        assert(
+          op.kind === 'publish' && state.missing.length === 1,
+          'Cargo registry state changed',
+        );
+        const path = resolve(directory, p.project, crate.filename);
+        const inspection = JSON.parse(
+          execFileSync('python3', ['-I', 'tools/release/audit.py', path], {
+            env: { PATH: process.env.PATH },
+          }),
+        );
+        await uploadCrate(
+          readFileSync(path),
+          inspection.cargo,
+          env.COMMUNITY_GOVERNANCE_CRATES_TOKEN,
+        );
+        return readCrate(p.files);
+      }
       const cleanEnv = {
         ...env,
         NODE_OPTIONS: '',
@@ -497,6 +585,7 @@ export async function execute({
       };
       delete cleanEnv.NODE_AUTH_TOKEN;
       delete cleanEnv.NPM_TOKEN;
+      delete cleanEnv.COMMUNITY_GOVERNANCE_CRATES_TOKEN;
       for (const key of Object.keys(cleanEnv))
         if (key.startsWith('UV_') || key.startsWith('TWINE_'))
           delete cleanEnv[key];
@@ -567,7 +656,7 @@ export async function execute({
         throw new Error(
           'dbt distribution is the approved Git tag; no registry upload',
         );
-      const after = await publication(p);
+      const after = await publication(p, artifactId);
       if (record.line === 'nest11')
         assert(
           ['latest', 'next'].every(
@@ -592,7 +681,7 @@ export async function execute({
           },
         };
       }
-      const state = await publication(p);
+      const state = await publication(p, artifactId);
       assert(
         state.missing.length === 0 &&
           (p.channel !== 'npm' || state.distTag === p.version),
@@ -660,7 +749,11 @@ if (
         })()
       : process.argv[2] === 'review'
         ? inspectRequest(options).then(async ({ record }) => {
-            const { plan } = await planRecord(record, options, readService());
+            const { plan } = await planRecord(
+              record,
+              options,
+              readService(options.artifactId),
+            );
             const summary = `## Release review\n\nAction: ${options.action}\n\nArtifact ID: ${options.artifactId}\n\nRecord SHA-256: ${options.digest}\n\nCandidate: ${record.candidate.commit}\n\nController: ${process.env.GITHUB_SHA}\n\nChannel target: ${options.channel ?? 'recorded publication channel'}\n\nSource branch: ${record.candidate.branch ?? 'main'}\n\nTag: ${options.tag ?? 'all recorded tags'}\n\nPackages:\n${record.packages.map((p) => `- ${p.project}@${p.version} (${p.channel}, ${p.distTag})`).join('\n')}\n\nRemaining mutations:\n${plan.map((op) => `- ${op.kind}: ${op.package.tag}${op.files ? ` (${op.files.map((f) => f.name).join(', ')})` : ''}`).join('\n') || 'None; verified reconciliation only'}\n\nInspect the retained release-record.json for compatibility, closure, inventories and exact CI evidence before approving.\n`;
             writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
           })
