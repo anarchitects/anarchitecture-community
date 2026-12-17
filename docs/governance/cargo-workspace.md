@@ -12,9 +12,9 @@ those projects and their relationship to the existing npm build.
 
 The crate name returned 404 from crates.io on 16 December 2026. Recheck
 availability before publication. Each Cargo manifest disables publication.
-The native library normalizes adapter results and exposes the built-in rule
-pack ID. Its private binding reads that constant and the npm smoke target compares it with the
-built TypeScript export. The npm package continues to ship its TypeScript
+The native library normalizes adapter results, evaluates the built-in rule
+pack and assembles assessment artifacts. The private binding exposes its pack
+ID, and the npm smoke target compares that ID with the built TypeScript export. The npm package continues to ship its TypeScript
 implementation. The [compatibility baseline](core-0.4.4-reference.md)
 defines the behavior for the semantic port.
 
@@ -66,6 +66,16 @@ collisions, dangling references, capability and diagnostic data, provenance
 and malformed inputs. The checkpoint case carries a SHA-256 digest and its
 original UTF-8 text, including a decomposed accent and a CRLF terminator.
 The native test compares those bytes directly.
+
+## Native policy and assessment
+
+The Cargo suite also replays 29 policy, assessment, snapshot and handoff cases.
+The fixtures preserve rule ordering, asset applicability, exception lifecycle,
+weighted scores, Unicode comparisons, signal digests and scoped AI payloads.
+A workspace with no nodes and an unowned, undocumented project can both score 67. Only the latter produces ownership and documentation findings under the
+reference profile. Consumers can inspect the violations, signals and
+measurements alongside the score. The crate README exercises this path from
+normalized input to a complete assessment in a standalone Cargo application.
 
 ## Verification and CI
 
