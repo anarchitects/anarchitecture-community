@@ -1,4 +1,13 @@
-//! Portable Governance workspace models and normalization.
+//! Portable Governance workspace normalization, policy evaluation and assessment.
+mod wire;
+pub use wire::EvaluationError;
+pub mod assessment;
+pub mod exceptions;
+pub mod handoff;
+pub mod metrics;
+pub mod policy;
+pub mod signals;
+pub mod snapshot;
 
 mod workspace;
 pub use workspace::{

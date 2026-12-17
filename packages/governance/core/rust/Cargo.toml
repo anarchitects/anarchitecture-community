@@ -13,6 +13,11 @@ include = ["src/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 default = []
 
 [dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+icu_collator = "2"
+indexmap = "2"
+regress = { version = "0.10", features = ["utf16"] }
 ryu-js = "1"
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"

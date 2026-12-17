@@ -76,6 +76,21 @@ async function extensionScenario(core: Core, ids: string[], fail: boolean) {
 }
 
 export async function observe(core: Core, entry: ReferenceCase) {
+  if (entry.operation === 'buildGovernanceAssessmentArtifacts') {
+    const [{ asOf, ...input }] = entry.args as [
+      Omit<GovernanceCore.BuildGovernanceAssessmentArtifactsInput, 'asOf'> & {
+        asOf?: string;
+      },
+    ];
+    return core.buildGovernanceAssessmentArtifacts({
+      ...input,
+      ...(asOf === undefined ? {} : { asOf: new Date(asOf) }),
+    });
+  }
+  if (entry.operation === 'evaluateCorePack') {
+    const [context] = entry.args as [GovernanceCore.GovernanceRuleContext];
+    return core.evaluateRulePack(core.coreBuiltInRulePack, context);
+  }
   if (entry.operation === 'registeredRulePacks') {
     const [ids, fail] = entry.args as [string[], boolean];
     return extensionScenario(core, ids, fail);

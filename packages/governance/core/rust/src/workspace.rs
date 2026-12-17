@@ -163,7 +163,7 @@ fn number_text(value: &serde_json::Number) -> String {
 }
 
 // JavaScript template interpolation is observable even when an endpoint is missing.
-fn id_component(value: Option<&Value>) -> Result<String, NormalizationError> {
+pub(crate) fn id_component(value: Option<&Value>) -> Result<String, NormalizationError> {
     Ok(match value {
         None => "undefined".into(),
         Some(Value::String(s)) => s.clone(),
