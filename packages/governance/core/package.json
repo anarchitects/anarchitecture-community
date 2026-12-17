@@ -61,6 +61,17 @@
         "options": {
           "coverage.reportsDirectory": "../../../coverage/packages/governance/core"
         }
+      },
+      "pack-native-candidate": {
+        "command": "node tools/governance-cargo/pack-npm-candidate.mjs",
+        "dependsOn": [
+          "build",
+          "^cargo-build"
+        ],
+        "cache": false,
+        "outputs": [
+          "{workspaceRoot}/dist/governance-core-candidate"
+        ]
       }
     },
     "// targets": "to see all targets run: nx show project governance-core --web"

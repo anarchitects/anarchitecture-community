@@ -89,7 +89,7 @@ try {
       buildGovernanceAssessmentArtifacts,
     );
     console.log(
-      'Verified native callback behavior and the documented unsupported-data error.',
+      'Verified native callback behavior and executable conformance metadata.',
     );
   }
   console.log(

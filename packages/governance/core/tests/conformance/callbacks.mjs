@@ -385,15 +385,13 @@ export async function verifyCallbackBoundary(reference, host, assess) {
     reference.buildGovernanceAssessmentArtifacts,
   );
   await callbackFailures(host, assess);
-  await verifyUnsupportedCallback(reference, host, assess);
+  await verifyConformanceCallback(reference, host, assess);
 }
 
-// The released JS implementation can carry executable values in arbitrary
-// metadata. A native candidate must surface that incompatibility explicitly.
-async function verifyUnsupportedCallback(reference, host, assess) {
-  async function run(core, build) {
-    const { input } = fixture(core);
-    const callback = () => 'host-only';
+// Executable metadata survives signal derivation in the installed facade.
+async function verifyConformanceCallback(reference, host, assess) {
+  async function run(core, build, evidence) {
+    const { input, context } = fixture(core);
     const finding = {
       ruleId: 'custom',
       category: 'compliance',
@@ -401,17 +399,36 @@ async function verifyUnsupportedCallback(reference, host, assess) {
       message: 'opaque metadata in a derived signal',
       relatedNodeIds: [],
       relatedRelationIds: [],
-      metadata: { callback },
+      metadata: { evidence },
     };
-    const result = await build({ ...input, conformanceFindings: [finding] });
+    let invocations = 0;
+    const registry = await core.registerLoadedGovernanceExtensions(context, [
+      extension('vendor:count', (host) =>
+        host.registerRulePack({
+          evaluate() {
+            invocations++;
+            return [];
+          },
+        }),
+      ),
+    ]);
+    const result = await build({
+      ...input,
+      extensionRegistry: registry,
+      conformanceFindings: [finding],
+    });
+    assert.equal(invocations, 1);
     assert.equal(
-      result.signals.find((s) => s.source === 'conformance').metadata.callback,
-      callback,
+      result.signals.find((s) => s.source === 'conformance').metadata.evidence,
+      evidence,
     );
   }
-  await run(reference, reference.buildGovernanceAssessmentArtifacts);
-  await assert.rejects(run(host, assess), {
-    name: 'TypeError',
-    message: 'Unsupported value in portable assessment field "callback".',
-  });
+  for (const evidence of [() => 'host-only', { source: 'consumer' }]) {
+    await run(
+      reference,
+      reference.buildGovernanceAssessmentArtifacts,
+      evidence,
+    );
+    await run(host, assess, evidence);
+  }
 }

@@ -1,7 +1,7 @@
 use anarchitects_governance_core::{
-    CORE_BUILT_IN_RULE_PACK_ID, EvaluationError, assessment, metrics, signals,
+    CORE_BUILT_IN_RULE_PACK_ID, EvaluationError, assessment, metrics, policy, signals,
 };
-use napi::{Error, Result, Status};
+use napi::{Env, Error, JsSyntaxError, Result, Status};
 use napi_derive::napi;
 use serde_json::{Value, json};
 
@@ -23,7 +23,12 @@ fn array<'a>(input: &'a Value, field: &str) -> Result<&'a Vec<Value>> {
     })
 }
 
-fn evaluation_error(error: EvaluationError) -> Error {
+fn evaluation_error(env: Env, error: EvaluationError) -> Error {
+    if error.name == "SyntaxError" {
+        return JsSyntaxError::from(Error::from_reason(error.message))
+            .into_unknown(env)
+            .into();
+    }
     let status = if error.name == "TypeError" {
         Status::InvalidArg
     } else {
@@ -33,25 +38,33 @@ fn evaluation_error(error: EvaluationError) -> Error {
 }
 
 #[napi]
-pub fn assessment_workspace(input: String) -> Result<String> {
+pub fn assessment_workspace(env: Env, input: String) -> Result<String> {
     Ok(assessment::assessment_workspace(&decode(&input)?)
-        .map_err(evaluation_error)?
+        .map_err(|error| evaluation_error(env, error))?
         .to_string())
 }
 
 #[napi]
-pub fn assess_policy(input: String) -> Result<String> {
+pub fn evaluate_policies(env: Env, input: String) -> Result<String> {
+    let data = decode(&input)?;
+    let violations = policy::evaluate_policies(&data["workspace"], &data["profile"])
+        .map_err(|error| evaluation_error(env, error))?;
+    Ok(json!(violations).to_string())
+}
+
+#[napi]
+pub fn assess_policy(env: Env, input: String) -> Result<String> {
     let data = decode(&input)?;
     Ok(assessment::assess_policy(&data, &data["workspace"])
-        .map_err(evaluation_error)?
+        .map_err(|error| evaluation_error(env, error))?
         .to_string())
 }
 
 #[napi]
-pub fn assessment_signals(input: String) -> Result<String> {
+pub fn assessment_signals(env: Env, input: String) -> Result<String> {
     let data = decode(&input)?;
     let signals = assessment::assessment_signals(&data, &data["workspace"], &data["application"])
-        .map_err(evaluation_error)?;
+        .map_err(|error| evaluation_error(env, error))?;
     Ok(json!(signals).to_string())
 }
 

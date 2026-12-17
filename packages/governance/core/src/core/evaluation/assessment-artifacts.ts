@@ -83,47 +83,27 @@ export interface GovernanceAssessmentArtifacts {
   diagnostics: GovernanceDiagnostic[];
 }
 
-export async function buildGovernanceAssessmentArtifacts(
+function assessPolicy(
   input: BuildGovernanceAssessmentArtifactsInput,
-): Promise<GovernanceAssessmentArtifacts> {
-  const workspace = resolveWorkspace(input);
-  const extensionDiagnostics = [...(input.extensionDiagnostics ?? [])];
-  const diagnostics = [...(input.diagnostics ?? [])];
-  const capabilities = [...(input.capabilities ?? [])];
-  const registry = input.extensionRegistry;
-  const context = input.extensionContext;
-
-  const enrichedWorkspace =
-    registry && context
-      ? await applyGovernanceEnrichers(registry, {
-          workspace,
-          profile: input.profile,
-          context,
-        })
-      : workspace;
-
+  enrichedWorkspace: GovernanceWorkspace,
+) {
   const builtInViolations = evaluateGovernancePolicies({
     workspace: enrichedWorkspace,
     profile: input.profile,
   });
-  const exceptionApplication = applyGovernanceExceptions({
+  return applyGovernanceExceptions({
     exceptions: input.exceptions ?? [],
     policyViolations: builtInViolations,
     conformanceFindings: input.conformanceFindings ?? [],
     asOf: input.asOf ?? new Date(),
   });
-  const extensionViolations =
-    registry && context
-      ? await evaluateGovernanceRulePacks(registry, {
-          workspace: enrichedWorkspace,
-          profile: input.profile,
-          context,
-        })
-      : [];
-  const violations = [
-    ...exceptionApplication.activePolicyViolations,
-    ...extensionViolations,
-  ];
+}
+
+function coreSignals(
+  input: BuildGovernanceAssessmentArtifactsInput,
+  enrichedWorkspace: GovernanceWorkspace,
+  exceptionApplication: GovernanceExceptionApplicationResult,
+) {
   const normalizedProfile = normalizeGovernanceProfile(input.profile);
   const domainBoundaryOptions = normalizedProfile.rules['domain-boundary']
     ?.options as GovernanceDomainBoundaryRuleOptions | undefined;
@@ -148,40 +128,21 @@ export async function buildGovernanceAssessmentArtifacts(
           findings: exceptionApplication.activeConformanceFindings,
         } satisfies GovernanceConformanceSnapshot)
       : [];
-  const coreSignals = mergeGovernanceSignals(
+  return mergeGovernanceSignals(
     graphSignals,
     conformanceSignals,
     policySignals,
   );
-  const extensionSignals =
-    registry && context
-      ? await collectGovernanceSignals(registry, {
-          workspace: enrichedWorkspace,
-          profile: input.profile,
-          violations,
-          signals: coreSignals,
-          context,
-        })
-      : [];
-  const signals = mergeGovernanceSignals(coreSignals, extensionSignals);
+}
 
-  const coreMeasurements = calculateGovernanceMetrics({
-    workspace: enrichedWorkspace,
-    signals,
-    profile: input.profile,
-  });
-  const extensionMeasurements =
-    registry && context
-      ? await collectGovernanceMeasurements(registry, {
-          workspace: enrichedWorkspace,
-          profile: input.profile,
-          signals,
-          measurements: coreMeasurements,
-          violations,
-          context,
-        })
-      : [];
-  const measurements = [...coreMeasurements, ...extensionMeasurements];
+function finishAssessment(
+  input: BuildGovernanceAssessmentArtifactsInput,
+  enrichedWorkspace: GovernanceWorkspace,
+  exceptionApplication: GovernanceExceptionApplicationResult,
+  violations: Violation[],
+  signals: GovernanceSignal[],
+  measurements: Measurement[],
+) {
   const topIssues = buildTopIssues(signals);
   const recommendations = buildGovernanceRecommendations(
     violations,
@@ -214,6 +175,100 @@ export async function buildGovernanceAssessmentArtifacts(
       : {}),
   });
 
+  return { assessment, recommendations };
+}
+
+// Private entry for the Node host. Both implementations dispatch callbacks here.
+export const assessmentStages = {
+  resolveWorkspace,
+  assessPolicy,
+  coreSignals,
+  mergeSignals: mergeGovernanceSignals,
+  measurements: calculateGovernanceMetrics,
+  finishAssessment,
+};
+
+export function buildGovernanceAssessmentArtifacts(
+  input: BuildGovernanceAssessmentArtifactsInput,
+): Promise<GovernanceAssessmentArtifacts> {
+  return runAssessment(input, assessmentStages);
+}
+
+export async function runAssessment(
+  input: BuildGovernanceAssessmentArtifactsInput,
+  stages: typeof assessmentStages,
+): Promise<GovernanceAssessmentArtifacts> {
+  const workspace = stages.resolveWorkspace(input);
+  const extensionDiagnostics = [...(input.extensionDiagnostics ?? [])];
+  const diagnostics = [...(input.diagnostics ?? [])];
+  const capabilities = [...(input.capabilities ?? [])];
+  const registry = input.extensionRegistry;
+  const context = input.extensionContext;
+
+  const enrichedWorkspace =
+    registry && context
+      ? await applyGovernanceEnrichers(registry, {
+          workspace,
+          profile: input.profile,
+          context,
+        })
+      : workspace;
+
+  const exceptionApplication = stages.assessPolicy(input, enrichedWorkspace);
+  const extensionViolations =
+    registry && context
+      ? await evaluateGovernanceRulePacks(registry, {
+          workspace: enrichedWorkspace,
+          profile: input.profile,
+          context,
+        })
+      : [];
+  const violations = [
+    ...exceptionApplication.activePolicyViolations,
+    ...extensionViolations,
+  ];
+  const coreSignals = stages.coreSignals(
+    input,
+    enrichedWorkspace,
+    exceptionApplication,
+  );
+  const extensionSignals =
+    registry && context
+      ? await collectGovernanceSignals(registry, {
+          workspace: enrichedWorkspace,
+          profile: input.profile,
+          violations,
+          signals: coreSignals,
+          context,
+        })
+      : [];
+  const signals = stages.mergeSignals(coreSignals, extensionSignals);
+
+  const coreMeasurements = stages.measurements({
+    workspace: enrichedWorkspace,
+    signals,
+    profile: input.profile,
+  });
+  const extensionMeasurements =
+    registry && context
+      ? await collectGovernanceMeasurements(registry, {
+          workspace: enrichedWorkspace,
+          profile: input.profile,
+          signals,
+          measurements: coreMeasurements,
+          violations,
+          context,
+        })
+      : [];
+  const measurements = [...coreMeasurements, ...extensionMeasurements];
+  const { assessment, recommendations } = stages.finishAssessment(
+    input,
+    enrichedWorkspace,
+    exceptionApplication,
+    violations,
+    signals,
+    measurements,
+  );
   return {
     workspace: enrichedWorkspace,
     assessment,
