@@ -67,3 +67,16 @@ fn matches_published_evaluation_cases() {
         }
     }
 }
+
+#[test]
+fn executable_registries_require_a_host() {
+    let result = assessment::assessment_artifacts(&json!({
+        "workspace": { "nodes": [], "relations": [] },
+        "extensionRegistry": { "rulePacks": [{}] },
+        "extensionContext": {}
+    }));
+    assert_eq!(
+        result.unwrap_err().message,
+        "Executable extension registries require a Governance host."
+    );
+}

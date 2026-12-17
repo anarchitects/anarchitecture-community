@@ -75,6 +75,23 @@ try {
   }
   assert.deepStrictEqual(inventory, surface);
   for (const entry of cases) await verifyCase(core, entry);
+  if (process.argv.includes('--native')) {
+    const host = await import('../../packages/governance/core/dist/index.js');
+    const { buildGovernanceAssessmentArtifacts } = await import(
+      '../../packages/governance/core/host/assessment.mjs'
+    );
+    const { verifyCallbackBoundary } = await import(
+      '../../packages/governance/core/tests/conformance/callbacks.mjs'
+    );
+    await verifyCallbackBoundary(
+      core,
+      host,
+      buildGovernanceAssessmentArtifacts,
+    );
+    console.log(
+      'Verified native callback behavior and the documented unsupported-data error.',
+    );
+  }
   console.log(
     `${pin.name}@${pin.version}: verified archive, ${symbols.length} root exports and ${cases.length} cases`,
   );

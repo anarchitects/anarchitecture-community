@@ -210,8 +210,8 @@ pub fn build_assessment(input: &Value) -> Value {
     a
 }
 
-/// Assemble the portable assessment. Hosts can supply graphSnapshot.extractedAt and asOf for replay.
-pub fn assessment_artifacts(input: &Value) -> Result<Value, EvaluationError> {
+/// Resolve an assessment's canonical workspace or normalize the adapter result.
+pub fn assessment_workspace(input: &Value) -> Result<Value, EvaluationError> {
     let workspace = if input["workspace"].is_object() {
         input["workspace"].clone()
     } else if input["workspaceAdapterResult"].is_object() {
@@ -223,22 +223,31 @@ pub fn assessment_artifacts(input: &Value) -> Result<Value, EvaluationError> {
             "buildGovernanceAssessmentArtifacts requires either workspace or workspaceAdapterResult.",
         ));
     };
-    if !input["extensionRegistry"].is_null() && !input["extensionContext"].is_null() {
-        return Err(EvaluationError::new(
-            "Executable extension registries require a Governance host.",
-        ));
-    }
+    Ok(workspace)
+}
+
+/// Evaluate built-ins and exceptions before the host invokes extension rule packs.
+pub fn assess_policy(input: &Value, workspace: &Value) -> Result<Value, EvaluationError> {
     let profile = &input["profile"];
     let normalized = normalize_profile(profile, &Value::Null)?;
-    let policy = evaluate_normalized(&workspace, &normalized, false)?;
+    let policy = evaluate_normalized(workspace, &normalized, false)?;
     let clock = now();
-    let application = apply_exceptions(
+    apply_exceptions(
         list(&input["exceptions"]),
         &policy,
         list(&input["conformanceFindings"]),
         millis(input["asOf"].as_str().unwrap_or(&clock))
             .ok_or_else(|| EvaluationError::new("Invalid asOf timestamp."))?,
-    )?;
+    )
+}
+
+/// Build signals from the active built-ins and conformance findings after rule callbacks.
+pub fn assessment_signals(
+    input: &Value,
+    workspace: &Value,
+    application: &Value,
+) -> Result<Vec<Value>, EvaluationError> {
+    let normalized = normalize_profile(&input["profile"], &Value::Null)?;
     let violations = list(&application["activePolicyViolations"]);
     let mut snapshot = input["graphSnapshot"].clone();
     if snapshot.is_null() {
@@ -257,7 +266,7 @@ pub fn assessment_artifacts(input: &Value) -> Result<Value, EvaluationError> {
                 item
             })
             .collect();
-        snapshot = json!({"extractedAt":clock,"nodes":nodes,"relations":workspace["relations"]});
+        snapshot = json!({"extractedAt":now(),"nodes":nodes,"relations":workspace["relations"]});
     }
     let mut signals = graph_signals(
         &snapshot,
@@ -268,21 +277,32 @@ pub fn assessment_artifacts(input: &Value) -> Result<Value, EvaluationError> {
         "findings": application["activeConformanceFindings"]
     })));
     signals.extend(policy_signals(violations, field(&snapshot, "extractedAt")));
-    let signals = merge_signals(signals);
-    let measurements = calculate_metrics(&workspace, &signals, profile);
-    let recommendations = recommendations(violations, &measurements);
+    Ok(merge_signals(signals))
+}
+
+/// Complete the report after incorporating host-provided violations, signals and measurements.
+pub fn finish_assessment(
+    input: &Value,
+    workspace: &Value,
+    application: &Value,
+    violations: &[Value],
+    signals: &[Value],
+    measurements: &[Value],
+) -> Value {
+    let profile = &input["profile"];
+    let recommendations = recommendations(violations, measurements);
     let health = calculate_health(
-        &measurements,
+        measurements,
         &profile["metrics"],
         &profile["health"]["statusThresholds"],
-        &json!({"topIssues": top_groups(&signals,true)}),
+        &json!({"topIssues": top_groups(signals,true)}),
     );
     let mut data = json!({
         "workspace": workspace,
         "profile": profile["name"],
         "includeTopSignals": input["includeTopSignals"],
         "warnings": input["warnings"],
-        "exceptions": exception_report(&application),
+        "exceptions": exception_report(application),
         "violations": violations,
         "signals": signals,
         "measurements": measurements,
@@ -292,14 +312,36 @@ pub fn assessment_artifacts(input: &Value) -> Result<Value, EvaluationError> {
     if let Some(ext) = input.get("assessmentExtensions").filter(|e| !e.is_null()) {
         data["extensions"] = ext.clone()
     }
-    let assessment = build_assessment(&data);
+    build_assessment(&data)
+}
+
+/// Assemble an assessment with no executable host. A registry and context require host dispatch.
+pub fn assessment_artifacts(input: &Value) -> Result<Value, EvaluationError> {
+    let workspace = assessment_workspace(input)?;
+    if !input["extensionRegistry"].is_null() && !input["extensionContext"].is_null() {
+        return Err(EvaluationError::new(
+            "Executable extension registries require a Governance host.",
+        ));
+    }
+    let application = assess_policy(input, &workspace)?;
+    let violations = list(&application["activePolicyViolations"]);
+    let signals = assessment_signals(input, &workspace, &application)?;
+    let measurements = calculate_metrics(&workspace, &signals, &input["profile"]);
+    let assessment = finish_assessment(
+        input,
+        &workspace,
+        &application,
+        violations,
+        &signals,
+        &measurements,
+    );
     Ok(json!({
         "workspace": workspace,
         "assessment": assessment,
         "violations": violations,
         "signals": signals,
         "measurements": measurements,
-        "recommendations": recommendations,
+        "recommendations": assessment["recommendations"],
         "exceptionApplication": application,
         "extensionDiagnostics": list(&input["extensionDiagnostics"]),
         "capabilities": list(&input["capabilities"]),
