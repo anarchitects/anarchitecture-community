@@ -1,6 +1,6 @@
 {
   "name": "@anarchitects/governance-extension-dbt",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "dbt Governance extension package boundary for future governance interpretation over normalized adapter output.",
   "license": "Apache-2.0",
   "type": "module",
@@ -63,6 +63,6 @@
     "// targets": "to see all targets run: nx show project governance-extension-dbt --web"
   },
   "dependencies": {
-    "@anarchitects/governance-core": "^0.4.4"
+    "@anarchitects/governance-core": "^0.4.5"
   }
 }

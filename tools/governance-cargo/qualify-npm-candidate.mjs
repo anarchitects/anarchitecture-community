@@ -33,12 +33,12 @@ const coreName = '@anarchitects/governance-core';
 const pin = JSON.parse(
   readFileSync(path.join(projects, 'core/tests/conformance/v1/release.json')),
 );
-assert.equal(
-  process.argv.length,
-  4,
-  'Pass the candidate tarball and the released 0.4.4 tarball.',
+const [candidateArg, priorArg, mode, ...extra] = process.argv.slice(2);
+assert.ok(
+  candidateArg && priorArg && (!mode || mode === '--portable') && !extra.length,
+  'Pass the candidate tarball and released 0.4.4 tarball, optionally followed by --portable.',
 );
-const [candidate, prior] = process.argv.slice(2).map((p) => path.resolve(p));
+const [candidate, prior] = [candidateArg, priorArg].map((p) => path.resolve(p));
 const integrity = (file) =>
   'sha512-' + createHash('sha512').update(readFileSync(file)).digest('base64');
 assert.equal(integrity(prior), pin.integrity);
@@ -376,6 +376,17 @@ try {
     host,
     host.buildGovernanceAssessmentArtifacts,
   );
+  if (mode === '--portable') {
+    const verify = path.join(import.meta.dirname, 'verify-portable-entry.mjs');
+    for (const args of [
+      ['--no-addons', verify, consumer],
+      [verify, consumer, '--reject-addon'],
+      [verify, consumer, 'linux', 'x64', process.version],
+      [verify, consumer, 'darwin', 'x64', process.version],
+      [verify, consumer, 'darwin', 'arm64', 'v22.0.0'],
+    ])
+      process.stdout.write(run(process.execPath, args));
+  }
   const observed = exercise(true);
   install(prior);
   assert.deepEqual(exercise(false), observed);

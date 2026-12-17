@@ -1,0 +1,35 @@
+diff --git a/packages/governance/core/rust/Cargo.toml b/packages/governance/core/rust/Cargo.toml
+index 91f654f..51330b3 100644
+--- a/packages/governance/core/rust/Cargo.toml
++++ b/packages/governance/core/rust/Cargo.toml
+@@ -6,7 +6,7 @@ rust-version.workspace = true
+ license.workspace = true
+ repository.workspace = true
+ description = "Portable Anarchitects Governance Core"
+-publish = false
++publish = ["crates-io"]
+ include = ["src/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+ 
+ [features]
+diff --git a/packages/governance/core/rust/README.md b/packages/governance/core/rust/README.md
+index 6d96593..9983b2c 100644
+--- a/packages/governance/core/rust/README.md
++++ b/packages/governance/core/rust/README.md
+@@ -4,13 +4,13 @@ This development crate normalizes adapter-supplied workspace data using the
+ published Governance Core 0.4.4 contract. It evaluates the eight built-in rules
+ and builds signals, measurements, health, assessments, snapshots and AI handoffs. The TypeScript package supplies the full Governance Core API.
+ 
+-Use Rust and Cargo 1.100.1. In a Cargo application's manifest, add a path
+-dependency pointing to this directory in a Community checkout. The example uses
+-`serde_json` to construct the adapter input.
++Use Rust and Cargo 1.100.1 on Apple Silicon macOS. Extract the retained
++`anarchitects-governance-core-0.0.1.crate` beside a fresh Cargo application with
++`tar -xzf anarchitects-governance-core-0.0.1.crate`. In the application's Cargo.toml use:
+ 
+ ```toml
+ [dependencies]
+-anarchitects-governance-core = { path = "../anarchitecture-community/packages/governance/core/rust" }
++anarchitects-governance-core = { path = "../anarchitects-governance-core-0.0.1", version = "=0.0.1" }
+ serde_json = "1"
+ ```
+ 

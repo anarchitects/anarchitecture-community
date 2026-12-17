@@ -1,6 +1,6 @@
 {
   "name": "@anarchitects/governance-adapter-typescript",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Platform-independent Governance TypeScript workspace adapter that normalizes discovery into Governance Core contracts.",
   "license": "Apache-2.0",
   "type": "module",
@@ -53,7 +53,7 @@
     "// targets": "to see all targets run: nx show project governance-adapter-typescript --web"
   },
   "dependencies": {
-    "@anarchitects/governance-core": "^0.4.4",
+    "@anarchitects/governance-core": "^0.4.5",
     "minimatch": "^10.1.1",
     "typescript": "~6.0.3",
     "yaml": "^2.8.1"

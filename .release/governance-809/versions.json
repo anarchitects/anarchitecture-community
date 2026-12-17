@@ -1,0 +1,546 @@
+{
+  "source": "38ff78504c96c4f3eb377e4929ba48ae80c28ada",
+  "tree": "d9b84ae1728c07ba1440fccd0a62917c17840d92",
+  "rollback": {
+    "name": "@anarchitects/governance-core",
+    "version": "0.4.4",
+    "tarball": "https://registry.npmjs.org/@anarchitects/governance-core/-/governance-core-0.4.4.tgz",
+    "integrity": "sha512-XNyEvCRgOiSXbLZgpvxPMxCWVy9BEo1B7RvfxIRghOVs5dUofALyU/tcGh21LXzApgQkO5Wihln7ncLjtMtfEA==",
+    "gitHead": "e73a7b4cbb0dadc1df99de1178656fde2539784a",
+    "tag": "governance-core@0.4.4",
+    "communityRevision": "d812b7634e259ef63a5dc1de68dd595032fea6a8",
+    "pluginsRevision": "3d7e9cd41b382f1345361e0acf994b4224d92125"
+  },
+  "npm": {
+    "projectsVersionData": {
+      "governance-core": {
+        "currentVersion": "0.4.4",
+        "newVersion": "0.4.5",
+        "dependentProjects": [
+          {
+            "source": "governance-adapter-dbt",
+            "target": "governance-core",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "^0.4.4"
+          },
+          {
+            "source": "governance-adapter-typescript",
+            "target": "governance-core",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "^0.4.4"
+          },
+          {
+            "source": "governance-extension-dbt",
+            "target": "governance-core",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "^0.4.4"
+          },
+          {
+            "source": "governance-extension-typescript",
+            "target": "governance-core",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "^0.4.4"
+          },
+          {
+            "source": "governance-runtime-dbt",
+            "target": "governance-core",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "^0.4.4"
+          },
+          {
+            "source": "governance-cli",
+            "target": "governance-core",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "^0.4.4"
+          }
+        ]
+      },
+      "governance-adapter-dbt": {
+        "currentVersion": "0.1.10",
+        "newVersion": "0.1.11",
+        "dependentProjects": [
+          {
+            "source": "governance-runtime-dbt",
+            "target": "governance-adapter-dbt",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "^0.1.10"
+          }
+        ]
+      },
+      "governance-adapter-typescript": {
+        "currentVersion": "0.4.4",
+        "newVersion": "0.4.5",
+        "dependentProjects": []
+      },
+      "governance-extension-dbt": {
+        "currentVersion": "0.1.11",
+        "newVersion": "0.1.12",
+        "dependentProjects": [
+          {
+            "source": "governance-runtime-dbt",
+            "target": "governance-extension-dbt",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "^0.1.11"
+          }
+        ]
+      },
+      "governance-extension-typescript": {
+        "currentVersion": "0.2.4",
+        "newVersion": "0.2.5",
+        "dependentProjects": [
+          {
+            "source": "governance-adapter-typescript",
+            "target": "governance-extension-typescript",
+            "type": "static",
+            "dependencyCollection": null,
+            "rawVersionSpec": null
+          }
+        ]
+      },
+      "governance-runtime-dbt": {
+        "currentVersion": "0.1.8",
+        "newVersion": "0.1.9",
+        "dependentProjects": [
+          {
+            "source": "governance-host-dbt",
+            "target": "governance-runtime-dbt",
+            "type": "static",
+            "dependencyCollection": "dependencies",
+            "rawVersionSpec": "0.1.8"
+          }
+        ]
+      },
+      "governance-cli": {
+        "currentVersion": "0.6.3",
+        "newVersion": "0.6.4",
+        "dependentProjects": []
+      },
+      "governance-host-dbt": {
+        "currentVersion": "0.0.10",
+        "newVersion": "0.0.11",
+        "dependentProjects": []
+      }
+    },
+    "histories": {
+      "governance-core": {
+        "project": "governance-core",
+        "channel": "npm",
+        "tags": [
+          "0.0.1",
+          "0.0.2",
+          "0.0.3",
+          "0.0.4",
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.2.0",
+          "0.2.1",
+          "0.3.0",
+          "0.4.0",
+          "0.4.1",
+          "0.4.2",
+          "0.4.3",
+          "0.4.4"
+        ],
+        "releases": [
+          "0.4.4",
+          "0.4.3",
+          "0.4.2",
+          "0.4.1",
+          "0.4.0",
+          "0.3.0",
+          "0.2.1",
+          "0.2.0",
+          "0.1.2",
+          "0.1.1",
+          "0.1.0",
+          "0.0.4",
+          "0.0.3",
+          "0.0.2",
+          "0.0.1"
+        ],
+        "registry": [
+          "0.0.1",
+          "0.0.2",
+          "0.0.3",
+          "0.0.4",
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.2.0",
+          "0.2.1",
+          "0.3.0",
+          "0.4.0",
+          "0.4.1",
+          "0.4.2",
+          "0.4.3",
+          "0.4.4"
+        ],
+        "checkedAt": "2026-12-17T07:45:54.308Z"
+      },
+      "governance-adapter-dbt": {
+        "project": "governance-adapter-dbt",
+        "channel": "npm",
+        "tags": [
+          "0.0.1",
+          "0.0.2",
+          "0.1.0",
+          "0.1.1",
+          "0.1.10",
+          "0.1.2",
+          "0.1.3",
+          "0.1.4",
+          "0.1.5",
+          "0.1.6",
+          "0.1.7",
+          "0.1.8",
+          "0.1.9"
+        ],
+        "releases": [
+          "0.1.10",
+          "0.1.9",
+          "0.1.8",
+          "0.1.7",
+          "0.1.6",
+          "0.1.5",
+          "0.1.4",
+          "0.1.3",
+          "0.1.2",
+          "0.1.1",
+          "0.1.0",
+          "0.0.1"
+        ],
+        "registry": [
+          "0.0.1",
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.1.3",
+          "0.1.4",
+          "0.1.5",
+          "0.1.6",
+          "0.1.7",
+          "0.1.8",
+          "0.1.9",
+          "0.1.10"
+        ],
+        "checkedAt": "2026-12-17T07:45:59.523Z"
+      },
+      "governance-adapter-typescript": {
+        "project": "governance-adapter-typescript",
+        "channel": "npm",
+        "tags": [
+          "0.0.1",
+          "0.0.2",
+          "0.0.3",
+          "0.0.4",
+          "0.1.0",
+          "0.1.1",
+          "0.2.0",
+          "0.2.1",
+          "0.2.2",
+          "0.3.0",
+          "0.3.1",
+          "0.3.2",
+          "0.4.0",
+          "0.4.1",
+          "0.4.2",
+          "0.4.3",
+          "0.4.4"
+        ],
+        "releases": [
+          "0.4.2",
+          "0.4.1",
+          "0.4.0",
+          "0.3.2",
+          "0.3.1",
+          "0.3.0",
+          "0.2.1",
+          "0.2.0",
+          "0.1.1",
+          "0.1.0",
+          "0.0.3",
+          "0.0.2",
+          "0.0.1"
+        ],
+        "registry": [
+          "0.0.1",
+          "0.0.2",
+          "0.0.3",
+          "0.0.4",
+          "0.1.0",
+          "0.1.1",
+          "0.2.0",
+          "0.2.1",
+          "0.3.0",
+          "0.3.1",
+          "0.3.2",
+          "0.4.0",
+          "0.4.1",
+          "0.4.2"
+        ],
+        "checkedAt": "2026-12-17T07:45:59.568Z"
+      },
+      "governance-extension-dbt": {
+        "project": "governance-extension-dbt",
+        "channel": "npm",
+        "tags": [
+          "0.0.1",
+          "0.0.2",
+          "0.1.0",
+          "0.1.1",
+          "0.1.10",
+          "0.1.11",
+          "0.1.2",
+          "0.1.3",
+          "0.1.4",
+          "0.1.5",
+          "0.1.6",
+          "0.1.7",
+          "0.1.8",
+          "0.1.9"
+        ],
+        "releases": [
+          "0.1.11",
+          "0.1.9",
+          "0.1.10",
+          "0.1.8",
+          "0.1.7",
+          "0.1.6",
+          "0.1.5",
+          "0.1.4",
+          "0.1.3",
+          "0.1.2",
+          "0.1.1",
+          "0.1.0",
+          "0.0.1"
+        ],
+        "registry": [
+          "0.0.1",
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.1.3",
+          "0.1.4",
+          "0.1.5",
+          "0.1.6",
+          "0.1.7",
+          "0.1.8",
+          "0.1.9",
+          "0.1.10",
+          "0.1.11"
+        ],
+        "checkedAt": "2026-12-17T07:45:59.572Z"
+      },
+      "governance-extension-typescript": {
+        "project": "governance-extension-typescript",
+        "channel": "npm",
+        "tags": [
+          "0.0.2",
+          "0.0.3",
+          "0.0.4",
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.2.0",
+          "0.2.1",
+          "0.2.2",
+          "0.2.3",
+          "0.2.4"
+        ],
+        "releases": [
+          "0.2.2",
+          "0.2.1",
+          "0.2.0",
+          "0.1.2",
+          "0.1.1",
+          "0.1.0",
+          "0.0.3",
+          "0.0.2"
+        ],
+        "registry": [
+          "0.0.1",
+          "0.0.2",
+          "0.0.3",
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.2.0",
+          "0.2.1",
+          "0.2.2"
+        ],
+        "checkedAt": "2026-12-17T07:45:59.567Z"
+      },
+      "governance-runtime-dbt": {
+        "project": "governance-runtime-dbt",
+        "channel": "npm",
+        "tags": [
+          "0.0.1",
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.1.3",
+          "0.1.4",
+          "0.1.5",
+          "0.1.6",
+          "0.1.7",
+          "0.1.8"
+        ],
+        "releases": [
+          "0.1.8",
+          "0.1.7",
+          "0.1.6",
+          "0.1.5",
+          "0.1.4",
+          "0.1.3",
+          "0.1.2",
+          "0.1.1",
+          "0.1.0",
+          "0.0.1"
+        ],
+        "registry": [
+          "0.0.1",
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.1.3",
+          "0.1.4",
+          "0.1.5",
+          "0.1.6",
+          "0.1.7",
+          "0.1.8"
+        ],
+        "checkedAt": "2026-12-17T07:45:59.580Z"
+      },
+      "governance-cli": {
+        "project": "governance-cli",
+        "channel": "npm",
+        "tags": [
+          "0.0.1",
+          "0.0.2",
+          "0.0.3",
+          "0.0.4",
+          "0.1.0",
+          "0.1.1",
+          "0.2.0",
+          "0.2.1",
+          "0.2.2",
+          "0.2.3",
+          "0.3.0",
+          "0.3.1",
+          "0.4.0",
+          "0.5.0",
+          "0.6.0",
+          "0.6.1",
+          "0.6.2",
+          "0.6.3"
+        ],
+        "releases": [
+          "0.6.1",
+          "0.6.0",
+          "0.5.0",
+          "0.4.0",
+          "0.3.1",
+          "0.3.0",
+          "0.2.2",
+          "0.2.1",
+          "0.2.0",
+          "0.1.1",
+          "0.1.0",
+          "0.0.3",
+          "0.0.2",
+          "0.0.1"
+        ],
+        "registry": [
+          "0.0.1",
+          "0.0.2",
+          "0.0.3",
+          "0.0.4",
+          "0.1.0",
+          "0.1.1",
+          "0.2.0",
+          "0.2.1",
+          "0.2.2",
+          "0.3.0",
+          "0.3.1",
+          "0.4.0",
+          "0.5.0",
+          "0.6.0",
+          "0.6.1"
+        ],
+        "checkedAt": "2026-12-17T07:45:59.578Z"
+      },
+      "governance-host-dbt": {
+        "project": "governance-host-dbt",
+        "channel": "pypi",
+        "tags": [
+          "0.0.10",
+          "0.0.4",
+          "0.0.5",
+          "0.0.6",
+          "0.0.7",
+          "0.0.8",
+          "0.0.9"
+        ],
+        "releases": [
+          "0.0.10",
+          "0.0.9",
+          "0.0.8",
+          "0.0.7",
+          "0.0.6",
+          "0.0.5",
+          "0.0.4"
+        ],
+        "registry": [
+          "0.0.1",
+          "0.0.10",
+          "0.0.2",
+          "0.0.3",
+          "0.0.4",
+          "0.0.5",
+          "0.0.6",
+          "0.0.7",
+          "0.0.8",
+          "0.0.9"
+        ],
+        "checkedAt": "2026-12-17T07:45:59.527Z"
+      }
+    }
+  },
+  "npmCandidate": {
+    "version": "0.4.5",
+    "tag": "governance-core@0.4.5",
+    "intent": "conventional-commits"
+  },
+  "cargo": {
+    "name": "anarchitects-governance-core",
+    "projectsVersionData": {
+      "governance-core-rust": {
+        "currentVersion": "0.0.1",
+        "newVersion": "0.0.1",
+        "dependentProjects": []
+      }
+    },
+    "tag": "governance-core-rust@0.0.1",
+    "history": {
+      "project": "governance-core-rust",
+      "channel": "github",
+      "tags": [],
+      "releases": [],
+      "registry": [],
+      "checkedAt": "2026-12-17T07:46:01.735Z"
+    },
+    "registry": {
+      "url": "https://crates.io/api/v1/crates/anarchitects-governance-core",
+      "status": 404
+    }
+  }
+}

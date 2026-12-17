@@ -693,7 +693,7 @@ export async function freeze({
   // Final writer runs after checks; credentialed execution never rebuilds.
   command(['nx', 'run-many', '-t', 'build', '-p', releaseProjects.join(',')]);
   const staged = governance
-    ? stageGovernance(resolve('.release/governance-808'), out, versions)
+    ? stageGovernance(resolve('.release/governance-809'), out, versions)
     : null;
   const packages = [];
   const ownership = readFileSync('OWNERSHIP.md', 'utf8');

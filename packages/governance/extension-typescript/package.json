@@ -1,6 +1,6 @@
 {
   "name": "@anarchitects/governance-extension-typescript",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "TypeScript-specific Governance extension package boundary for future rules, metrics, recommendations, and enrichers.",
   "license": "Apache-2.0",
   "type": "module",
@@ -53,6 +53,6 @@
     "// targets": "to see all targets run: nx show project governance-extension-typescript --web"
   },
   "dependencies": {
-    "@anarchitects/governance-core": "^0.4.4"
+    "@anarchitects/governance-core": "^0.4.5"
   }
 }

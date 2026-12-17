@@ -1,29 +1,208 @@
 {
   "schema": 1,
-  "baseline": "5a4838eb91a0571771aa487a085d6d2b0dd272e5",
-  "projects": ["editorjs-html-angular"],
+  "baseline": "aef70e2ef68f5300af26dc17e25649c8ac48f3b1",
+  "projects": [
+    "governance-core"
+  ],
   "firstRelease": false,
   "stabilize": false,
   "compatibility": {
-    "editorjs-html-angular": {
+    "governance-core": {
       "minimumBump": "patch",
-      "evidence": "Johan requested the renderer release following merged PR #776 and accepted qualification of Angular 22.2.6. The change adds 22.2.6 to the existing exact Angular peer alternatives, preserving 22.0.0, 22.1.4 and 22.2.2, public component/directive/provider APIs, and renderer safety/isolation. See https://github.com/anarchitects/anarchitecture-community/pull/776 and docs/validation/nx24-angular226-776.md for packed CSR/SSR/hydration, security corpus, isolation and consumer evidence. Nx determines the version and generates release notes from the complete history; 0.x policy remains enabled. Intended channel: latest. This request prepares the candidate; exact integrated CI, immutable archive review, npm trusted-publisher onboarding and protected owner release/publication approvals remain required."
+      "evidence": "#809 owner-approved portable 0.4.5 on next. The npm root and declarations preserve the 0.4.4 contract. Qualified native and fallback paths, Linux x64 install, callback parity and rollback. Archive SHA-256 336c145c007f7b6f1dd274f3f749ee6a750c94818d686a789dadc8d551a8dd0d; see docs/governance/release-candidates.md."
+    },
+    "governance-adapter-dbt": {
+      "minimumBump": "patch",
+      "evidence": "#809 version-only dependency update for governance-adapter-dbt; #808 Nx preview and #809 packed consumer qualification in docs/governance/release-candidates.md. Separate owner decision required for distribution."
+    },
+    "governance-adapter-typescript": {
+      "minimumBump": "patch",
+      "evidence": "#809 version-only dependency update for governance-adapter-typescript; #808 Nx preview and #809 packed consumer qualification in docs/governance/release-candidates.md. Separate owner decision required for distribution."
+    },
+    "governance-extension-dbt": {
+      "minimumBump": "patch",
+      "evidence": "#809 version-only dependency update for governance-extension-dbt; #808 Nx preview and #809 packed consumer qualification in docs/governance/release-candidates.md. Separate owner decision required for distribution."
+    },
+    "governance-extension-typescript": {
+      "minimumBump": "patch",
+      "evidence": "#809 version-only dependency update for governance-extension-typescript; #808 Nx preview and #809 packed consumer qualification in docs/governance/release-candidates.md. Separate owner decision required for distribution."
+    },
+    "governance-runtime-dbt": {
+      "minimumBump": "patch",
+      "evidence": "#809 version-only dependency update for governance-runtime-dbt; #808 Nx preview and #809 packed consumer qualification in docs/governance/release-candidates.md. Separate owner decision required for distribution."
+    },
+    "governance-cli": {
+      "minimumBump": "patch",
+      "evidence": "#809 version-only dependency update for governance-cli; #808 Nx preview and #809 packed consumer qualification in docs/governance/release-candidates.md. Separate owner decision required for distribution."
+    },
+    "governance-host-dbt": {
+      "minimumBump": "patch",
+      "evidence": "#809 updates the Python runtime manifest to the Nx-selected governance-runtime-dbt 0.1.9. The Python-to-Node process contract stays at 1.0.0. Python publication requires separate owner review."
+    },
+    "governance-core-rust": {
+      "minimumBump": "none",
+      "evidence": "First crates.io candidate authorized for preparation by Governance owner Johan under #808 and #809. The reviewed 0.0.1 archive and README consumer evidence are retained in docs/governance/release-candidates.md. Protected approval is required for publication."
     }
   },
   "versions": {
-    "editorjs-html-angular": {
-      "currentVersion": "0.0.4",
-      "newVersion": "0.0.5",
+    "governance-core": {
+      "currentVersion": "0.4.4",
+      "newVersion": "0.4.5",
+      "dependentProjects": [
+        {
+          "source": "governance-adapter-dbt",
+          "target": "governance-core",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "^0.4.4"
+        },
+        {
+          "source": "governance-adapter-typescript",
+          "target": "governance-core",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "^0.4.4"
+        },
+        {
+          "source": "governance-extension-dbt",
+          "target": "governance-core",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "^0.4.4"
+        },
+        {
+          "source": "governance-extension-typescript",
+          "target": "governance-core",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "^0.4.4"
+        },
+        {
+          "source": "governance-runtime-dbt",
+          "target": "governance-core",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "^0.4.4"
+        },
+        {
+          "source": "governance-cli",
+          "target": "governance-core",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "^0.4.4"
+        }
+      ]
+    },
+    "governance-adapter-dbt": {
+      "currentVersion": "0.1.10",
+      "newVersion": "0.1.11",
+      "dependentProjects": [
+        {
+          "source": "governance-runtime-dbt",
+          "target": "governance-adapter-dbt",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "^0.1.10"
+        }
+      ]
+    },
+    "governance-adapter-typescript": {
+      "currentVersion": "0.4.4",
+      "newVersion": "0.4.5",
+      "dependentProjects": []
+    },
+    "governance-extension-dbt": {
+      "currentVersion": "0.1.11",
+      "newVersion": "0.1.12",
+      "dependentProjects": [
+        {
+          "source": "governance-runtime-dbt",
+          "target": "governance-extension-dbt",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "^0.1.11"
+        }
+      ]
+    },
+    "governance-extension-typescript": {
+      "currentVersion": "0.2.4",
+      "newVersion": "0.2.5",
+      "dependentProjects": [
+        {
+          "source": "governance-adapter-typescript",
+          "target": "governance-extension-typescript",
+          "type": "static",
+          "dependencyCollection": null,
+          "rawVersionSpec": null
+        }
+      ]
+    },
+    "governance-runtime-dbt": {
+      "currentVersion": "0.1.8",
+      "newVersion": "0.1.9",
+      "dependentProjects": [
+        {
+          "source": "governance-host-dbt",
+          "target": "governance-runtime-dbt",
+          "type": "static",
+          "dependencyCollection": "dependencies",
+          "rawVersionSpec": "0.1.8"
+        }
+      ]
+    },
+    "governance-cli": {
+      "currentVersion": "0.6.3",
+      "newVersion": "0.6.4",
+      "dependentProjects": []
+    },
+    "governance-host-dbt": {
+      "currentVersion": "0.0.10",
+      "newVersion": "0.0.11",
       "dependentProjects": []
     }
   },
   "changelogs": {
-    "editorjs-html-angular": {
-      "version": "0.0.5",
-      "contents": "## 0.0.5 (2026-11-16)\n\n### 🏡 Chore\n\n- **better-auth-typeorm-adapter,editorjs-angular,editorjs-core,editorjs-html,editorjs-html-angular,editorjs-tool-header,editorjs-tool-image,editorjs-tool-list,editorjs-tool-paragraph,editorjs-tool-quote,editorjs-upload-fetch,governance-adapter-dbt,governance-adapter-typescript,governance-cli,governance-core,governance-extension-dbt,governance-extension-typescript,governance-runtime-dbt,nest-angular-ssr:** migrate Nx to 24.0.6 and qualify Angular 22.2.6 ([#776](https://github.com/anarchitects/anarchitecture-community/pull/776))\n\n### ❤️ Thank You\n\n- Johan Vrolix @vrxj81"
+    "governance-core": {
+      "version": "0.4.5",
+      "contents": "## 0.4.5 (2026-12-17)\n\n### 📦 Build\n\n- **governance-core,governance-core-napi:** qualify the Rust-backed npm facade\n- **governance-core,governance-core-napi,governance-core-rust:** bridge extension callbacks to Rust\n- **governance-core,governance-core-rust:** port policy evaluation and assessment to Rust\n- **governance-core,governance-core-rust:** port workspace normalization to Rust\n- **governance-core:** establish the native Cargo workspace\n\n### 🏡 Chore\n\n- **better-auth-typeorm-adapter,editorjs-angular,editorjs-core,editorjs-html,editorjs-html-angular,editorjs-tool-header,editorjs-tool-image,editorjs-tool-list,editorjs-tool-paragraph,editorjs-tool-quote,editorjs-upload-fetch,governance-adapter-dbt,governance-adapter-typescript,governance-cli,governance-core,governance-extension-dbt,governance-extension-typescript,governance-runtime-dbt,nest-angular-ssr:** migrate Nx to 24.0.6 and qualify Angular 22.2.6\n\n### ✅ Tests\n\n- **governance-core:** pin the 0.4.4 conformance baseline\n\n### ❤️ Thank You\n\n- Johan Vrolix"
+    },
+    "governance-adapter-dbt": {
+      "version": "0.1.11",
+      "contents": "## 0.1.11 (2026-12-17)\n\n### 🏡 Chore\n\n- **better-auth-typeorm-adapter,editorjs-angular,editorjs-core,editorjs-html,editorjs-html-angular,editorjs-tool-header,editorjs-tool-image,editorjs-tool-list,editorjs-tool-paragraph,editorjs-tool-quote,editorjs-upload-fetch,governance-adapter-dbt,governance-adapter-typescript,governance-cli,governance-core,governance-extension-dbt,governance-extension-typescript,governance-runtime-dbt,nest-angular-ssr:** migrate Nx to 24.0.6 and qualify Angular 22.2.6\n\n### 🧱 Updated Dependencies\n\n- Updated governance-core to 0.4.5\n\n### ❤️ Thank You\n\n- Johan Vrolix"
+    },
+    "governance-adapter-typescript": {
+      "version": "0.4.5",
+      "contents": "## 0.4.5 (2026-12-17)\n\n### 🏡 Chore\n\n- **better-auth-typeorm-adapter,editorjs-angular,editorjs-core,editorjs-html,editorjs-html-angular,editorjs-tool-header,editorjs-tool-image,editorjs-tool-list,editorjs-tool-paragraph,editorjs-tool-quote,editorjs-upload-fetch,governance-adapter-dbt,governance-adapter-typescript,governance-cli,governance-core,governance-extension-dbt,governance-extension-typescript,governance-runtime-dbt,nest-angular-ssr:** migrate Nx to 24.0.6 and qualify Angular 22.2.6\n\n### 🧱 Updated Dependencies\n\n- Updated governance-core to 0.4.5\n- Updated governance-extension-typescript to 0.2.5\n\n### ❤️ Thank You\n\n- Johan Vrolix"
+    },
+    "governance-extension-dbt": {
+      "version": "0.1.12",
+      "contents": "## 0.1.12 (2026-12-17)\n\n### 🏡 Chore\n\n- **better-auth-typeorm-adapter,editorjs-angular,editorjs-core,editorjs-html,editorjs-html-angular,editorjs-tool-header,editorjs-tool-image,editorjs-tool-list,editorjs-tool-paragraph,editorjs-tool-quote,editorjs-upload-fetch,governance-adapter-dbt,governance-adapter-typescript,governance-cli,governance-core,governance-extension-dbt,governance-extension-typescript,governance-runtime-dbt,nest-angular-ssr:** migrate Nx to 24.0.6 and qualify Angular 22.2.6\n\n### 🧱 Updated Dependencies\n\n- Updated governance-core to 0.4.5\n\n### ❤️ Thank You\n\n- Johan Vrolix"
+    },
+    "governance-extension-typescript": {
+      "version": "0.2.5",
+      "contents": "## 0.2.5 (2026-12-17)\n\n### 🏡 Chore\n\n- **better-auth-typeorm-adapter,editorjs-angular,editorjs-core,editorjs-html,editorjs-html-angular,editorjs-tool-header,editorjs-tool-image,editorjs-tool-list,editorjs-tool-paragraph,editorjs-tool-quote,editorjs-upload-fetch,governance-adapter-dbt,governance-adapter-typescript,governance-cli,governance-core,governance-extension-dbt,governance-extension-typescript,governance-runtime-dbt,nest-angular-ssr:** migrate Nx to 24.0.6 and qualify Angular 22.2.6\n\n### 🧱 Updated Dependencies\n\n- Updated governance-core to 0.4.5\n\n### ❤️ Thank You\n\n- Johan Vrolix"
+    },
+    "governance-runtime-dbt": {
+      "version": "0.1.9",
+      "contents": "## 0.1.9 (2026-12-17)\n\n### 🏡 Chore\n\n- **better-auth-typeorm-adapter,editorjs-angular,editorjs-core,editorjs-html,editorjs-html-angular,editorjs-tool-header,editorjs-tool-image,editorjs-tool-list,editorjs-tool-paragraph,editorjs-tool-quote,editorjs-upload-fetch,governance-adapter-dbt,governance-adapter-typescript,governance-cli,governance-core,governance-extension-dbt,governance-extension-typescript,governance-runtime-dbt,nest-angular-ssr:** migrate Nx to 24.0.6 and qualify Angular 22.2.6\n\n### 🧱 Updated Dependencies\n\n- Updated governance-core to 0.4.5\n- Updated governance-adapter-dbt to 0.1.11\n- Updated governance-extension-dbt to 0.1.12\n\n### ❤️ Thank You\n\n- Johan Vrolix"
+    },
+    "governance-cli": {
+      "version": "0.6.4",
+      "contents": "## 0.6.4 (2026-12-17)\n\n### 🏡 Chore\n\n- **better-auth-typeorm-adapter,editorjs-angular,editorjs-core,editorjs-html,editorjs-html-angular,editorjs-tool-header,editorjs-tool-image,editorjs-tool-list,editorjs-tool-paragraph,editorjs-tool-quote,editorjs-upload-fetch,governance-adapter-dbt,governance-adapter-typescript,governance-cli,governance-core,governance-extension-dbt,governance-extension-typescript,governance-runtime-dbt,nest-angular-ssr:** migrate Nx to 24.0.6 and qualify Angular 22.2.6\n\n### 🧱 Updated Dependencies\n\n- Updated governance-core to 0.4.5\n\n### ❤️ Thank You\n\n- Johan Vrolix"
+    },
+    "governance-host-dbt": {
+      "version": "0.0.11",
+      "contents": "## 0.0.11 (2026-12-17)\n\n### 🤖 CI\n\n- select affected work before allocating runners\n\n### 🧱 Updated Dependencies\n\n- Updated governance-runtime-dbt to 0.1.9\n\n### ❤️ Thank You\n\n- Johan Vrolix"
     }
   },
   "channels": {
-    "editorjs-html-angular": "latest"
+    "governance-core": "next",
+    "governance-adapter-dbt": "latest",
+    "governance-adapter-typescript": "latest",
+    "governance-extension-dbt": "latest",
+    "governance-extension-typescript": "latest",
+    "governance-runtime-dbt": "latest",
+    "governance-cli": "latest",
+    "governance-host-dbt": "latest"
   }
 }

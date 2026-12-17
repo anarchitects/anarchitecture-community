@@ -1,6 +1,6 @@
 {
   "name": "@anarchitects/governance-runtime-dbt",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "dbt Governance runtime composition boundary for future composition of Core, adapter, and extension layers.",
   "license": "Apache-2.0",
   "type": "module",
@@ -66,9 +66,9 @@
     "// targets": "to see all targets run: nx show project governance-runtime-dbt --web"
   },
   "dependencies": {
-    "@anarchitects/governance-adapter-dbt": "^0.1.10",
-    "@anarchitects/governance-core": "^0.4.4",
-    "@anarchitects/governance-extension-dbt": "^0.1.11",
+    "@anarchitects/governance-adapter-dbt": "^0.1.11",
+    "@anarchitects/governance-core": "^0.4.5",
+    "@anarchitects/governance-extension-dbt": "^0.1.12",
     "yaml": "^2.8.1"
   }
 }

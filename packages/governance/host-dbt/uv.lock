@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.9, <4"
 resolution-markers = [
     "python_full_version >= '3.10'",
@@ -8,7 +8,7 @@ resolution-markers = [
 
 [[package]]
 name = "anarchitecture-dbt-governance"
-version = "0.0.10"
+version = "0.0.11"
 source = { editable = "." }
 dependencies = [
     { name = "pyyaml" },

@@ -1,4 +1,4 @@
-# Governance Core release candidate rehearsal
+# Governance Core release candidates
 
 The first Cargo and Rust-backed npm candidates use the Governance implementation
 at [the #833 merge](https://github.com/anarchitects/anarchitecture-community/commit/38ff78504c96c4f3eb377e4929ba48ae80c28ada).
@@ -34,7 +34,7 @@ input. The npm candidate reuses the #807 addon, JavaScript and declarations
 byte for byte. Its manifest and README describe the proposed version,
 installation lane and `next` channel.
 
-## Exact archive evidence
+## Historical #808 archive evidence
 
 Two independent packaging runs on the qualified host produced identical bytes.
 The crate's extracted README example returned `2 findings`. The npm README
@@ -118,10 +118,9 @@ Governance crate to restore.
 ## Publication prerequisites
 
 Johan owns the exact release decision under [#809](https://github.com/anarchitects/anarchitecture-community/issues/809).
-Review the proposed dependent scope, the single-platform npm package and its
-channel before preparing a protected release. Existing consumers on other
-platforms rely on the portable JavaScript distribution. The candidate's
-`os`, `cpu` and `engines` fields express its narrower support.
+The #808 npm artifact restricted installation to a single native lane. The
+owner approved a portable 0.4.5 on `next` for #809 to preserve the install
+contract of consumers that already use `^0.4.4`.
 
 For production, verify crates.io ownership or first-publish capability,
 publisher and environment controls for both registries, an approved
@@ -134,6 +133,31 @@ respective owners.
 
 ### Protected handoff for #809
 
+The #809 npm archive includes the #808 JavaScript, declarations and addon.
+The root export selects the native host on macOS arm64 with Node 24.24.0
+when native addons and synchronous ESM loading are available. Other
+environments use the JavaScript implementation. A native loader rejection
+also selects JavaScript before any application code or rule callback runs.
+
+To reproduce the successor bundle, build the consumer projects as above and
+run this command on the qualified host with a fresh output directory.
+
+```sh
+python3 tools/governance-cargo/release-candidates.py prepare-portable \
+  release-payload/governance-808 release-payload/governance-809
+```
+
+| #809 retained file                         | SHA-256                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------ |
+| `anarchitects-governance-core-0.4.5.tgz`   | `336c145c007f7b6f1dd274f3f749ee6a750c94818d686a789dadc8d551a8dd0d` |
+| `anarchitects-governance-core-0.0.1.crate` | `1faefd60e4a4345c0f12bbfc79e795f36dff535b35130c827b01276ccb9b213c` |
+| `receipt.json`                             | `ac44e63b4a6beb03583bfb404e4bc67550fce1a24ea7f115e2c5e259c8dbba4c` |
+
+Clean native and JavaScript consumers passed the 43 shared cases. The native
+consumer also exercised TypeScript, dbt and Nx integrations and rollback. A
+clean Linux x64 Node 24.24.0 container installed the final tarball offline
+with strict engine checks and verified both ESM and CommonJS access.
+
 Prepare the ordinary version request on a clean checkout with
 `--projects=governance-core`. Supply compatibility reviews for Core and
 all seven Nx dependents, plus `governance-core-rust` with
@@ -142,8 +166,8 @@ generated manifests, changelogs, Python runtime pin and Core's `next` channel.
 The two Core archives are the publication scope. The seven dependent version
 changes are recorded for owner review and need their own publication decisions.
 
-Include these exact files from the retained #808 handoff under
-`.release/governance-808/` in the version PR. The producer uses the files
+Include these exact files from the qualified #809 handoff under
+`.release/governance-809/` in the version PR. The producer uses the files
 from the reviewed Git tree.
 
 - `receipt.json`, `versions.json`, `cargo-staging.patch` and `npm-qualification.log`
@@ -170,7 +194,7 @@ Once the approved release dispatch has created both tags and releases,
 dispatch **Publish approved archives** separately for
 `governance-core-rust@0.0.1` and then `governance-core@0.4.5`, using the
 same artifact ID and digest. The npm step checks the crate's public index
-checksum and downloaded bytes before uploading. Native Core goes to `next`
+checksum and downloaded bytes before uploading. Portable 0.4.5 goes to `next`
 while portable 0.4.4 serves `latest`.
 
 After an interrupted upload, select `reconcile` for its tag and retained

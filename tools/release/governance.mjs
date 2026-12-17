@@ -1,4 +1,4 @@
-// Fixed coordinates and bytes of the owner-reviewed #808 handoff.
+// Fixed coordinates and bytes of the portable #809 handoff derived from #808.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -6,7 +6,7 @@ import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 export const receiptDigest =
-  '5086a3a14ba066807d78c798c84c39c20baf5ef8ea62e1095029eb907ddd8692';
+  'ac44e63b4a6beb03583bfb404e4bc67550fce1a24ea7f115e2c5e259c8dbba4c';
 export const originalSource = '38ff78504c96c4f3eb377e4929ba48ae80c28ada';
 export const crate = {
   project: 'governance-core-rust',
@@ -24,10 +24,10 @@ export const native = {
   channel: 'npm',
   distTag: 'next',
   filename: 'anarchitects-governance-core-0.4.5.tgz',
-  sha256: '8aeb0c0e6f1244c50100ea70b6e1f4802759dc998064b1d9fc076987a62f9de0',
+  sha256: '336c145c007f7b6f1dd274f3f749ee6a750c94818d686a789dadc8d551a8dd0d',
 };
 export const nativeIntegrity =
-  'sha512-bNpAK2jjgAYpfYWQptcWuFdgYCThw6w420lf9U15tBHkOb9nrBzjZNtwaESZMb9PtXtSiJC+Sw6dvKVbembIWA==';
+  'sha512-FuZwNYZpLtKCfAjun6w6dqCWdbNQEKvVbEgrz1axB3zViwNgfCluu1IJBFCAkpm8Juz5NEUUP+ltxDKzzeUVeA==';
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 export function validateGovernance(record) {
   const relevant = record.packages.some(

@@ -166,6 +166,7 @@ export function stageGovernance(directory, out, versions) {
       'tools/governance-cargo/qualify-npm-candidate.mjs',
       join(directory, native.filename),
       rollback,
+      '--portable',
     ],
     { stdio: ['ignore', 'pipe', 'inherit'] },
   );
