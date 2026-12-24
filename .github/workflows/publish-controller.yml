@@ -94,7 +94,6 @@ jobs:
       - name: Revalidate and publish only approved archives
         run: node tools/release/controller.mjs
         env:
-          COMMUNITY_GOVERNANCE_CRATES_TOKEN: ${{ inputs.operation == 'publish' && inputs.tag == 'governance-core-rust@0.0.1' && secrets.COMMUNITY_GOVERNANCE_CRATES_TOKEN || '' }}
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         if: always()

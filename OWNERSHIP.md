@@ -32,8 +32,16 @@ technical-maintainer role nor repository access alone grants release authority.
 
 ## Package inventory
 
-Inventory reviewed on 7 November 2026: all 21 projects in the workspace's Nx
-release selection. These are ownership assignments, not assertions that every
+Johan retains Governance capability ownership. Community maintains the CLI,
+non-Nx adapters and extensions, dbt runtime and hosts. Community no longer
+develops or publishes Core. [Governance Foundation](https://github.com/anarchitects/anarchitecture-governance)
+is the sole destination for Core development and release decisions under the
+[handoff](https://github.com/anarchitects/anarchitecture-governance/issues/8).
+Publishing stays disabled pending the [production controls](https://github.com/anarchitects/anarchitecture-governance/issues/25).
+See [Core support](packages/governance/core/README.md) and the
+[consumer transition](docs/governance/core-consumer-transition.md).
+
+The Nx release selection contains 20 projects. These are ownership assignments, not assertions that every
 package/version is published or ready for release. All listed packages remain
 independently versioned under [Community ADR0007](docs/adr/0007-package-initial-release-and-nx-versioning.md).
 Mapping the Better Auth adapter to Auth does not make it part of a Bricks
@@ -43,7 +51,6 @@ domain-aligned release group or move its implementation out of Community.
 | --------------------------------- | ----------------------------------------------- | ------------------------------- | ----- |
 | `better-auth-typeorm-adapter`     | `@anarchitects/better-auth-typeorm-adapter`     | Auth                            | Johan |
 | `nest-angular-ssr`                | `@anarchitects/nest-angular-ssr`                | SSR in Community                | Johan |
-| `governance-core`                 | `@anarchitects/governance-core`                 | Governance in Community         | Johan |
 | `governance-adapter-typescript`   | `@anarchitects/governance-adapter-typescript`   | Governance in Community         | Johan |
 | `governance-adapter-dbt`          | `@anarchitects/governance-adapter-dbt`          | Governance in Community         | Johan |
 | `governance-extension-typescript` | `@anarchitects/governance-extension-typescript` | Governance in Community         | Johan |

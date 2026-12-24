@@ -19,7 +19,6 @@ import {
 import {
   assert,
   canonical,
-  validateRecord,
   sha256,
   REPOSITORY,
   OWNER,
@@ -42,8 +41,6 @@ import {
   MAINTENANCE_ANCHOR,
 } from './lines.mjs';
 import { checkCommit } from './check.mjs';
-import { crate, native } from './governance.mjs';
-import { stageGovernance } from './governance-inputs.mjs';
 
 import { verifyConsumers } from './consumer.mjs';
 
@@ -315,18 +312,6 @@ export async function version({
     .filter(([, v]) => v.newVersion)
     .map(([p]) => p);
   assert(expanded.length > 0, 'Nx found no release changes');
-  const nativeRelease =
-    preview.projectsVersionData[native.project]?.newVersion === native.version;
-  if (nativeRelease) {
-    assert(
-      projects.length === 1 &&
-        projects[0] === native.project &&
-        !line &&
-        compatibility[crate.project]?.minimumBump === 'none' &&
-        compatibility[crate.project].evidence?.trim(),
-      'Select governance-core and include the first Cargo compatibility review',
-    );
-  }
   if (policy) lineSelection(line, expanded, channel);
   if (policy) {
     const lineage = await lineHistory(
@@ -366,17 +351,7 @@ export async function version({
     );
   // Existing version actions need build outputs. They run only here without
   // publication credentials; the candidate gets rebuilt after integration.
-  // A local Governance version request must use the integrated TypeScript references,
-  // as protected CI does. Sync generators can otherwise rewrite unrelated projects.
-  command([
-    'nx',
-    'run-many',
-    '-t',
-    'build',
-    '-p',
-    expanded.join(','),
-    ...(nativeRelease ? ['--skipSync'] : []),
-  ]);
+  command(['nx', 'run-many', '-t', 'build', '-p', expanded.join(',')]);
   const result = await prepareNxVersions(
     projects,
     firstRelease,
@@ -413,13 +388,7 @@ export async function version({
       versions: result.projectsVersionData,
       changelogs: result.changelogs,
       channels: Object.fromEntries(
-        expanded.map((p) => [
-          p,
-          p === native.project &&
-          result.projectsVersionData[p].newVersion === native.version
-            ? native.distTag
-            : (channel ?? 'latest'),
-        ]),
+        expanded.map((p) => [p, channel ?? 'latest']),
       ),
     }),
   );
@@ -449,14 +418,8 @@ export async function prepareNxVersions(
         : {}),
     ...noGit,
   });
-  const nativeRelease =
-    result.projectsVersionData[native.project]?.newVersion === native.version;
   const changelog = await client.releaseChangelog({
-    projects: nativeRelease
-      ? Object.keys(result.projectsVersionData).filter(
-          (p) => result.projectsVersionData[p].newVersion,
-        )
-      : projects,
+    projects,
     versionData: result.projectsVersionData,
     firstRelease,
     createRelease: false,
@@ -633,33 +596,7 @@ export async function freeze({
       releaseProjects.length,
     'Unexpected dependent version effects',
   );
-  const governance = versions[native.project]?.newVersion === native.version;
-  assert(
-    governance === (process.env.RELEASE_LINE === 'governance'),
-    'Select the Governance preparation lane for the reviewed native coordinate',
-  );
-  if (governance) {
-    assert(
-      !request.line &&
-        projects.length === 1 &&
-        projects[0] === native.project &&
-        request.channels[native.project] === native.distTag,
-      'Invalid native Governance release scope or channel',
-    );
-    await sourceProtection('main');
-    for (const project of releaseProjects) {
-      assert(
-        request.compatibility[project]?.evidence?.trim(),
-        'Missing dependent compatibility evidence',
-      );
-      assert(
-        !Object.values(preview.histories[project]).some(
-          (v) => Array.isArray(v) && v.includes(versions[project].newVersion),
-        ),
-        'Version already exists; reconcile with the original record',
-      );
-    }
-  }
+  assert(process.env.RELEASE_LINE !== 'governance', 'Core preparation retired');
   const notes = releaseNotes(request.changelogs, versions);
   // Check actual integrated commits since the preparation baseline too. The
   // baseline's older commits are covered by Nx intent and compatibility review.
@@ -688,16 +625,12 @@ export async function freeze({
     '-p',
     releaseProjects.join(','),
   ]);
-  if (governance) gates.push('governance-core-rust:cargo-test');
   for (const target of gates) command(['nx', 'run', target]);
   // Final writer runs after checks; credentialed execution never rebuilds.
   command(['nx', 'run-many', '-t', 'build', '-p', releaseProjects.join(',')]);
-  const staged = governance
-    ? stageGovernance(resolve('.release/governance-809'), out, versions)
-    : null;
   const packages = [];
   const ownership = readFileSync('OWNERSHIP.md', 'utf8');
-  for (const project of governance ? [native.project] : releaseProjects) {
+  for (const project of releaseProjects) {
     const id = identity(context, project),
       data = context.graph.nodes[project].data;
     const row = ownership
@@ -710,7 +643,7 @@ export async function freeze({
     const capability = row.split('|')[3].trim();
     const directory = resolve(out, project);
     mkdirSync(directory, { recursive: true });
-    if (!staged && id.channel === 'npm') {
+    if (id.channel === 'npm') {
       const packageRoot =
         data.targets['nx-release-publish'].options.packageRoot ?? data.root;
       if (packageRoot === data.root)
@@ -729,7 +662,7 @@ export async function freeze({
         (n) => n.endsWith('.whl') || n.endsWith('.tar.gz'),
       ))
         copyFileSync(join(data.root, 'dist', name), join(directory, name));
-    } else if (!staged) {
+    } else {
       // Retain the exact Git subdirectory, never a pack-only pseudo-distribution.
       execFileSync('git', [
         'archive',
@@ -738,46 +671,44 @@ export async function freeze({
         `${commit}:${data.root}`,
       ]);
     }
-    const files =
-      staged?.files[project] ??
-      readdirSync(directory).map((name) => {
-        const path = join(directory, name),
-          bytes = readFileSync(path);
-        const inspection = JSON.parse(
-          execFileSync('python3', [auditScript, path], {
-            encoding: 'utf8',
-            maxBuffer: 8 * 1024 * 1024,
-          }),
+    const files = readdirSync(directory).map((name) => {
+      const path = join(directory, name),
+        bytes = readFileSync(path);
+      const inspection = JSON.parse(
+        execFileSync('python3', [auditScript, path], {
+          encoding: 'utf8',
+          maxBuffer: 8 * 1024 * 1024,
+        }),
+      );
+      if (id.channel === 'npm') {
+        assert(
+          inspection.readme ===
+            sha256(readFileSync(join(data.root, 'README.md'))),
+          'Packed README is not source-current',
         );
-        if (id.channel === 'npm') {
-          assert(
-            inspection.readme ===
-              sha256(readFileSync(join(data.root, 'README.md'))),
-            'Packed README is not source-current',
-          );
-          const license = existsSync(join(data.root, 'LICENSE'))
-            ? join(data.root, 'LICENSE')
-            : 'LICENSE';
-          assert(
-            inspection.license === sha256(readFileSync(license)),
-            'Packed LICENSE is not source-current',
-          );
-        }
-        if (id.channel === 'pypi') {
-          const runtime = identity(context, 'governance-runtime-dbt');
-          assert(
-            inspection.runtime?.runtimePackage === runtime.name &&
-              inspection.runtime.runtimeVersion === runtime.version,
-            'Packaged Python runtime pin mismatch',
-          );
-        }
-        return {
-          name,
-          size: bytes.length,
-          sha256: sha256(bytes),
-          inventory: inspection.inventory,
-        };
-      });
+        const license = existsSync(join(data.root, 'LICENSE'))
+          ? join(data.root, 'LICENSE')
+          : 'LICENSE';
+        assert(
+          inspection.license === sha256(readFileSync(license)),
+          'Packed LICENSE is not source-current',
+        );
+      }
+      if (id.channel === 'pypi') {
+        const runtime = identity(context, 'governance-runtime-dbt');
+        assert(
+          inspection.runtime?.runtimePackage === runtime.name &&
+            inspection.runtime.runtimeVersion === runtime.version,
+          'Packaged Python runtime pin mismatch',
+        );
+      }
+      return {
+        name,
+        size: bytes.length,
+        sha256: sha256(bytes),
+        inventory: inspection.inventory,
+      };
+    });
     const candidate = {
       project,
       version: id.version,
@@ -796,7 +727,6 @@ export async function freeze({
       ...id,
       ...candidate,
       capability,
-      ...(staged ? { provenanceCommit: commit } : {}),
       ...(id.channel === 'github'
         ? {
             subdirectory: data.root,
@@ -861,32 +791,6 @@ export async function freeze({
         });
       }
     }
-  if (staged) {
-    const history = { tags: [], releases: [], registry: [] };
-    const rust = {
-      project: crate.project,
-      name: crate.name,
-      version: crate.version,
-      channel: crate.channel,
-      distTag: crate.distTag,
-      files: staged.files[crate.project],
-    };
-    assert(
-      packages[0].dependencies.length === 0,
-      'Review new Core publication dependencies',
-    );
-    packages[0].dependencies.push(rust);
-    packages.unshift({
-      ...rust,
-      tag: crate.project + '@' + crate.version,
-      history,
-      nxVersion: staged.cargoVersion,
-      compatibility: request.compatibility[crate.project],
-      capability: packages[0].capability,
-      dependencies: [],
-      notes: request.compatibility[crate.project]?.evidence,
-    });
-  }
   if (policy) validateLineScope(request.line, branch, packages);
   const consumers = verifyConsumers(packages, out, {
     line: request.line,
@@ -899,12 +803,6 @@ export async function freeze({
   );
   const record = {
     schema: policy ? 2 : 1,
-    ...(staged
-      ? {
-          governance: staged.evidence,
-          requestDigest: sha256(readFileSync('.release/request.json')),
-        }
-      : {}),
     ...(policy
       ? {
           line: request.line,
@@ -967,7 +865,6 @@ export async function freeze({
       controllerGit(['diff', 'HEAD', '--name-only']) === '',
     'Candidate work changed trusted controller files',
   );
-  if (staged) validateRecord(record);
   const bytes = canonical(record);
   writeFileSync(join(out, 'release-record.json'), bytes);
   return {

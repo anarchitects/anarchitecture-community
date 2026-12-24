@@ -6,7 +6,12 @@ import { validateLineRecord, MAINTENANCE_BRANCH } from './lines.mjs';
 import { validateSsrCertification } from './certification-contract.mjs';
 import { RegistryPending, waitForRegistry } from './registry-readback.mjs';
 
-import { validateGovernance, receiptDigest } from './governance.mjs';
+import {
+  validateGovernance,
+  receiptDigest,
+  native,
+  crate,
+} from './governance.mjs';
 
 export const REPOSITORY = 'anarchitects/anarchitecture-community';
 export const OWNER = Object.freeze({ login: 'vrxj81', id: 5003361 });
@@ -290,6 +295,19 @@ export async function planRecord(record, request, service) {
     ['release', 'publish', 'channel', 'reconcile'].includes(request.action),
     'Invalid action',
   );
+  if (request.action !== 'reconcile') {
+    for (const p of record.packages) {
+      assert(
+        !record.governance &&
+          p.project !== native.project &&
+          p.project !== crate.project &&
+          p.name !== native.name &&
+          p.name !== crate.name &&
+          p.channel !== 'cargo',
+        'Community Core release authority retired',
+      );
+    }
+  }
   let selected =
     request.action === 'release'
       ? record.packages

@@ -1,5 +1,7 @@
 # Governance Core Cargo workspace
 
+**Historical record.** Run these checks only in the [original snapshot](https://github.com/anarchitects/anarchitecture-community/tree/9285dc5d9a8e96aa9554b7a58e82225b6163e37b). For current use see [Core support](../../packages/governance/core/README.md).
+
 Cargo resolves, compiles, tests and packages the native library from the
 repository root. The private Node-API adapter links that library. Nx tracks
 those projects and their relationship to the existing npm build.
@@ -23,7 +25,7 @@ Use Rust and Cargo 1.100.1. Workspace defaults select only the native library.
 Its default feature set is empty. The private binding pins Node-API v10.
 For a first workspace build, fetch the locked dependencies. Subsequent
 commands below run offline. The standalone application example uses Cargo and `serde_json` to normalize
-a workspace with a technology-owned extension. [Rust crate README](../../packages/governance/core/rust/README.md)
+a workspace with a technology-owned extension. [Rust crate README](https://github.com/anarchitects/anarchitecture-community/blob/9285dc5d9a8e96aa9554b7a58e82225b6163e37b/packages/governance/core/rust/README.md)
 
 ```sh
 cargo fetch --locked
@@ -113,7 +115,7 @@ failure propagation and checked-out SHA attribution under the repository's
 
 ## Executable rules and extension callbacks
 
-The private [Node assessment host](../../packages/governance/core/host/assessment.mjs)
+The private [Node assessment host](https://github.com/anarchitects/anarchitecture-community/blob/9285dc5d9a8e96aa9554b7a58e82225b6163e37b/packages/governance/core/host/assessment.mjs)
 accepts the same assessment input and registry created by the 0.4.4 TypeScript
 registration helpers. JavaScript retains the closures, host context, capability
 registry and versioned extension payloads. Rust normalizes adapter input, applies
@@ -174,11 +176,11 @@ and resolves Core from each installed consumer. It typechecks all named imports,
 replays the 43 shared cases, and compares callback results and errors to the
 released archive. Its test preload records calls into the installed addon.
 
-| Consumer | Qualification on the local lane |
-| --- | --- |
+| Consumer            | Qualification on the local lane                                                                                                                                                                                                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Community CLI 0.6.3 | Ran the packed `agov assess` with the TypeScript adapter and extension on a four-node npm workspace and with the dbt adapter and extension on a nine-node manifest. The dbt fixture returned the expected governance failure and diagnostics. A fixture module connects dbt's public detection, loading and normalization functions to the generic CLI adapter interface. |
-| Nx host 0.13.0 | Ran the installed `@anarchitects/nx-governance:repo-health` executor. The disposable npm override selects the candidate for the host, adapter and extension, whose declared dependency is exactly 0.4.1. This verifies compatibility under the override. |
-| Rollback | Reinstalled the SHA-512-verified 0.4.4 release in the same project. Fresh processes typechecked and repeated the CLI, dbt runtime and Nx runs. The verifier compares findings, measurements, workspace IDs and health results and checks for native calls. |
+| Nx host 0.13.0      | Ran the installed `@anarchitects/nx-governance:repo-health` executor. The disposable npm override selects the candidate for the host, adapter and extension, whose declared dependency is exactly 0.4.1. This verifies compatibility under the override.                                                                                                                  |
+| Rollback            | Reinstalled the SHA-512-verified 0.4.4 release in the same project. Fresh processes typechecked and repeated the CLI, dbt runtime and Nx runs. The verifier compares findings, measurements, workspace IDs and health results and checks for native calls.                                                                                                                |
 
 ### Python and dbt
 

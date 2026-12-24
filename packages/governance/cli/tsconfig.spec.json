@@ -40,9 +40,6 @@
       "path": "./tsconfig.lib.json"
     },
     {
-      "path": "../core/tsconfig.lib.json"
-    },
-    {
       "path": "../adapter-typescript/tsconfig.lib.json"
     }
   ]

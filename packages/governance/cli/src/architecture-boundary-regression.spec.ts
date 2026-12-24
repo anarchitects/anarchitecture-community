@@ -1,6 +1,13 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+const installedCore = realpathSync(
+  createRequire(import.meta.url).resolve(
+    '@anarchitects/governance-core/package.json',
+  ),
+);
 
 type PackageManifest = {
   name?: string;
@@ -17,9 +24,7 @@ describe('Governance package architectural boundary regression', () => {
     const cliManifest = readManifest(
       path.join(repoRoot, 'packages/governance/cli/package.json'),
     );
-    const coreManifest = readManifest(
-      path.join(repoRoot, 'packages/governance/core/package.json'),
-    );
+    const coreManifest = readManifest(installedCore);
     const adapterManifest = readManifest(
       path.join(
         repoRoot,
@@ -57,11 +62,14 @@ describe('Governance package architectural boundary regression', () => {
   it('keeps implementation imports within ADR 0001 boundaries', () => {
     const repoRoot = resolveRepoRoot();
 
+    expect(installedCore).toBe(
+      path.join(
+        repoRoot,
+        'node_modules/@anarchitects/governance-core/package.json',
+      ),
+    );
     const cliFiles = collectImplementationFiles(
       path.join(repoRoot, 'packages/governance/cli/src'),
-    );
-    const coreFiles = collectImplementationFiles(
-      path.join(repoRoot, 'packages/governance/core/src'),
     );
     const adapterFiles = collectImplementationFiles(
       path.join(repoRoot, 'packages/governance/adapter-typescript/src'),
@@ -70,21 +78,6 @@ describe('Governance package architectural boundary regression', () => {
     for (const filePath of cliFiles) {
       const source = readFileSync(filePath, 'utf8');
 
-      expect(source).not.toMatch(
-        /from ['"]@anarchitects\/governance-adapter-[^'"]+(?:\/|['"])/,
-      );
-      expect(source).not.toMatch(/from ['"]nx['"]/);
-      expect(source).not.toMatch(/from ['"]@nx\//);
-      expect(source).not.toMatch(/from ['"]@anarchitects\/nx-governance['"]/);
-      expect(source).not.toMatch(/anarchitecture-plugins/);
-    }
-
-    for (const filePath of coreFiles) {
-      const source = readFileSync(filePath, 'utf8');
-
-      expect(source).not.toMatch(
-        /from ['"]@anarchitects\/governance-cli(?:\/|['"])/,
-      );
       expect(source).not.toMatch(
         /from ['"]@anarchitects\/governance-adapter-[^'"]+(?:\/|['"])/,
       );
@@ -124,9 +117,7 @@ describe('Governance package architectural boundary regression', () => {
     const repoRoot = resolveRepoRoot();
     const manifests = [
       readManifest(path.join(repoRoot, 'packages/governance/cli/package.json')),
-      readManifest(
-        path.join(repoRoot, 'packages/governance/core/package.json'),
-      ),
+      readManifest(installedCore),
       readManifest(
         path.join(
           repoRoot,

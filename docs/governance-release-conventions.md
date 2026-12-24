@@ -1,13 +1,12 @@
 # Governance Release Conventions
 
-This document defines release sequencing and versioning expectations for future Anarchitects Governance packages in `anarchitects/anarchitecture-community`.
-
-Status:
-Target-state guidance for future extraction and release coordination work. It does not mean the physical package split has already happened.
+Community releases the CLI and non-Nx integrations. [Governance Foundation](https://github.com/anarchitects/anarchitecture-governance)
+owns the Core release route under the [handoff](https://github.com/anarchitects/anarchitecture-governance/issues/8).
+The move requires no release. Keep existing package versions and lockfiles.
 
 ## Governance Release Philosophy
 
-Community Governance packages define the canonical contracts. Plugins packages consume those contracts intentionally and version explicitly against them.
+Core defines the canonical contracts. Plugins packages consume those contracts intentionally and version explicitly against them.
 
 Move stable seams into stable packages. Do not redesign architecture during package movement.
 
@@ -26,15 +25,10 @@ prerelease. Published history cannot be reset. Full workflow enforcement remains
 
 ## Cross-Repository Release Sequencing
 
-Release direction is Community-first:
-
-1. Release Community Governance packages.
-2. Update the Plugins repository to consume the released Community versions.
-3. Release Nx Governance packages.
-
-Release sequencing must not reverse. Community packages must not wait for Nx-specific package releases to define their canonical contracts.
-
-Community packages release first. Plugins packages consume released Community versions afterward.
+Use the [published Core](../packages/governance/core/README.md) for canonical contracts.
+Community publishes the CLI and non-Nx integrations independently. Plugins retains
+the Nx integrations and decides when to adopt compatible public versions. Check
+the [consumer matrix](governance/core-consumer-transition.md) before upgrading.
 
 ## Semantic Versioning Expectations
 
@@ -76,7 +70,7 @@ Compatibility expectations:
 - runtime and peer dependency expectations should be explicit where applicable
 - adapter releases must not invent parallel canonical models
 
-If an adapter requires a new Core contract, that contract should be released in Community first and then consumed by the adapter intentionally.
+If an adapter requires a new Core contract, wait for a compatible public release from Governance Foundation before updating its dependency.
 
 ## CLI Compatibility Expectations
 
@@ -89,7 +83,7 @@ Compatibility expectations:
 - Core-facing behavior changes that affect users should be versioned intentionally
 - runtime dependency expectations should be explicit where applicable
 
-If the CLI depends on a new Core capability, that capability should exist as a released Community contract before the CLI release depends on it.
+Before a CLI release depends on a new Core capability, verify it in the published Core package.
 
 ## Published Artifact Validation
 
@@ -115,7 +109,7 @@ That validation should enforce the accepted package-boundary rules from
 Run:
 
 ```bash
-yarn validate:governance-packages
+yarn nx run @anarchitecture-community/source:validate-governance-release-gate
 ```
 
 The release gate is expected to cover:
@@ -132,7 +126,6 @@ The release gate is expected to cover:
 
 That gate should pass for:
 
-- `@anarchitects/governance-core`
 - `@anarchitects/governance-adapter-dbt`
 - `@anarchitects/governance-adapter-typescript`
 - `@anarchitects/governance-extension-dbt`
@@ -176,7 +169,7 @@ Practical implications:
 
 - Plugins packages may depend on published Community Governance packages
 - Community packages must not depend on Plugins packages
-- Nx-specific releases should follow Community releases that define the contracts they consume
+- Nx-specific packages can adopt compatible public Core and Community releases independently
 - Nx Governance consumers should not be forced onto unstable Community contracts by accident
 
 When a Community release changes a contract used by Nx Governance, the follow-up Plugins release should update its dependency ranges and compatibility expectations explicitly.

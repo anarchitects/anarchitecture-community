@@ -18,15 +18,11 @@ export async function admitSource(env = process.env) {
     'Preparation controller is stale',
   );
   const line = env.RELEASE_LINE;
-  if (line === 'standard' || line === 'governance') {
+  if (line === 'standard') {
     assert(
       !env.RELEASE_SOURCE_COMMIT,
       'Standard preparation cannot select another source',
     );
-    if (line === 'governance') {
-      await sourceProtection('main');
-      await exactCI(env.GITHUB_SHA, Number(env.RELEASE_CI_RUN_ID), 'main');
-    }
     return env.GITHUB_SHA;
   }
   const policy = releaseLine(line);

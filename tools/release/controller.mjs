@@ -33,17 +33,14 @@ import {
 } from './lines.mjs';
 
 import {
-  crate,
   nativeIntegrity,
   crateVersions,
   readCrate,
-  uploadCrate,
   verifyNativeProvenance,
 } from './governance.mjs';
 
 const controllerPaths = [
   'tools/release',
-  'tools/governance-cargo',
   'tools/fixtures',
   'tools/ci',
   '.github/workflows/ci.yml',
@@ -587,24 +584,7 @@ export async function execute({
         return { id: release.id, url: release.html_url };
       }
       const state = await publication(p, artifactId);
-      if (p.channel === 'cargo') {
-        assert(
-          op.kind === 'publish' && state.missing.length === 1,
-          'Cargo registry state changed',
-        );
-        const path = resolve(directory, p.project, crate.filename);
-        const inspection = JSON.parse(
-          execFileSync('python3', ['-I', 'tools/release/audit.py', path], {
-            env: { PATH: process.env.PATH },
-          }),
-        );
-        await uploadCrate(
-          readFileSync(path),
-          inspection.cargo,
-          env.COMMUNITY_GOVERNANCE_CRATES_TOKEN,
-        );
-        return { uploadAcknowledged: true };
-      }
+      assert(p.channel !== 'cargo', 'Cargo publication retired');
       const cleanEnv = {
         ...env,
         NODE_OPTIONS: '',

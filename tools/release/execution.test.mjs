@@ -68,6 +68,22 @@ const record = () => ({
 });
 const request = { action: 'release', digest, artifactId: 42 };
 
+test('standard records cannot restore Core release authority at a new version', async () => {
+  for (const project of ['governance-core', 'governance-core-rust']) {
+    const input = record();
+    const rejection =
+      project === 'governance-core'
+        ? /authority retired/
+        : /Missing approved Governance handoff/;
+    input.packages = [pkg(project)];
+    await assert.rejects(executeRecord(input, request, {}), rejection);
+    input.packages = [{ ...pkg(), name: pkg(project).name }];
+    if (project === 'governance-core-rust')
+      input.packages[0].name = 'anarchitects-governance-core';
+    await assert.rejects(executeRecord(input, request, {}), rejection);
+  }
+});
+
 test('pre-preview builds reject empty, unknown and cross-line request scopes', () => {
   const context = { projects: ['sample', 'nest-angular-ssr'] };
   let builds = 0;

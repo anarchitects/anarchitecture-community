@@ -70,63 +70,36 @@ test('the first Governance record admits only the two reviewed coordinates, byte
   }
 });
 
-test('partial delivery and lost acknowledgement reconcile through the controller without repeat uploads', async () => {
+test('Core records allow readback only, including after a lost acknowledgement', async () => {
   const record = fixture();
-  const [rust, npm] = record.packages;
-  const published = new Set();
-  const writes = [];
-  const service = {
-    history: async () => {},
-    tag: async () => ({ commit }),
-    release: async () => ({
-      recordDigest: digest,
-      artifactId: 17,
-      draft: false,
-    }),
-    dependency: async (d) =>
-      assert.ok(published.has(d.project), 'missing crate'),
-    publication: async (p) => ({
-      missing: published.has(p.project) ? [] : p.files,
-      distTag: p.version,
-    }),
-    mutate: async (op) => {
-      writes.push(op.package.tag);
-      published.add(op.package.project);
-      throw new Error('lost acknowledgement');
-    },
-    verify: async (p) => assert.ok(published.has(p.project)),
-    receipt: async () => {},
-  };
-  await assert.rejects(
-    planRecord(record, { ...request, tag: npm.tag }, service),
-    /missing crate/,
-  );
-  for (const p of [rust, npm]) {
-    const select = { ...request, tag: p.tag };
+  for (const p of record.packages) {
+    for (const action of ['release', 'publish', 'channel']) {
+      await assert.rejects(
+        executeRecord(record, { ...request, action, tag: p.tag }, {}),
+        /authority retired/,
+      );
+    }
+    const select = { ...request, action: 'reconcile', tag: p.tag };
+    const service = {
+      history: async () => {},
+      release: async () => ({
+        recordDigest: digest,
+        artifactId: 17,
+        draft: false,
+      }),
+      tag: async () => ({ commit }),
+      dependency: async () => {},
+      publication: async () => ({ missing: [], distTag: p.version }),
+    };
+    assert.deepEqual((await planRecord(record, select, service)).plan, []);
     await assert.rejects(
-      executeRecord(record, select, service),
-      /lost acknowledgement/,
+      planRecord(record, select, {
+        ...service,
+        publication: async () => ({ missing: p.files }),
+      }),
+      /incomplete/,
     );
-    assert.deepEqual(
-      (await planRecord(record, { ...select, action: 'reconcile' }, service))
-        .plan,
-      [],
-    );
-    assert.deepEqual(await executeRecord(record, select, service), []);
   }
-  assert.deepEqual(writes, [rust.tag, npm.tag]);
-  await assert.rejects(
-    planRecord(
-      record,
-      { ...request, tag: npm.tag, action: 'channel' },
-      service,
-    ),
-    /confined to next/,
-  );
-  await assert.rejects(
-    planRecord(record, { ...request, tag: npm.tag, artifactId: 42 }, service),
-    /exact approved release/,
-  );
 });
 
 test('Cargo rejects inconsistent API, index and archive before planning a write', async () => {
