@@ -1,9 +1,11 @@
+import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   readdirSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -31,29 +33,6 @@ mkdirSync(npmCacheDir, { recursive: true });
 const target = process.argv[2] ?? 'all';
 
 const packages = [
-  {
-    projectName: 'governance-core',
-    packageName: '@anarchitects/governance-core',
-    root: join(workspaceRoot, 'packages/governance/core'),
-    sourceIndexPath: join(
-      workspaceRoot,
-      'packages/governance/core/src/index.ts',
-    ),
-    readmePath: join(workspaceRoot, 'packages/governance/core/README.md'),
-    allowedGovernanceDeps: [],
-    requiredReadmeTerms: [
-      '@anarchitects/governance-core',
-      'GovernanceWorkspaceAdapterProbeResult',
-      'GovernanceWorkspaceAdapterResult',
-      'buildGovernanceAssessment',
-      'registerLoadedGovernanceExtensions',
-      'GovernanceNodeInput',
-      'GovernanceRelationInput',
-      'GovernanceRuntimeReference',
-      'nodes',
-      'relations',
-    ],
-  },
   {
     projectName: 'governance-adapter-dbt',
     packageName: '@anarchitects/governance-adapter-dbt',
@@ -265,9 +244,25 @@ function validatePrerequisites() {
     assertExists(pkg.readmePath);
   }
 
-  assertExists(
-    join(workspaceRoot, 'packages/governance/core/src/extensions/runtime.ts'),
-  );
+  for (const pkg of packages) {
+    const installed = createRequire(join(pkg.root, 'package.json')).resolve(
+      '@anarchitects/governance-core/package.json',
+    );
+    assert(
+      realpathSync(installed) ===
+        join(
+          workspaceRoot,
+          'node_modules/@anarchitects/governance-core/package.json',
+        ),
+      pkg.packageName + ' must resolve the locked public Core',
+    );
+    assert(
+      readJson(join(pkg.root, 'package.json')).dependencies?.[
+        '@anarchitects/governance-core'
+      ] === '^0.4.5' && readJson(installed).version === '0.4.5',
+      pkg.packageName + ' must declare the reviewed Core range',
+    );
+  }
   assertExists(
     join(
       workspaceRoot,
@@ -509,28 +504,12 @@ function validateNoHardcodedGovernanceSelfVersions() {
 }
 
 function validateSourceBoundaries() {
-  validateCoreSourceBoundaries();
   validateDbtAdapterSourceBoundaries();
   validateAdapterSourceBoundaries();
   validateDbtExtensionSourceBoundaries();
   validateTypeScriptExtensionSourceBoundaries();
   validateDbtRuntimeSourceBoundaries();
   validateCliSourceBoundaries();
-}
-
-function validateCoreSourceBoundaries() {
-  const sourceRoot = join(workspaceRoot, 'packages/governance/core/src');
-  const forbiddenPatterns = [
-    /from ['"]@anarchitects\/governance-cli(?:\/|['"])/,
-    /from ['"]@anarchitects\/governance-adapter-[^'"]+(?:\/|['"])/,
-    /from ['"]@nx\//,
-    /from ['"]nx['"]/,
-    /anarchitecture-plugins/,
-    /tsconfig\.json/,
-    /tsconfig\.base\.json/,
-  ];
-
-  validateSourceFiles(sourceRoot, forbiddenPatterns, 'Governance Core');
 }
 
 function validateAdapterSourceBoundaries() {
@@ -663,7 +642,6 @@ function validateSourceFiles(sourceRoot, forbiddenPatterns, label) {
 
 function validateCanonicalContractScans() {
   const productionRoots = [
-    'packages/governance/core/src',
     'packages/governance/adapter-dbt/src',
     'packages/governance/adapter-typescript/src',
     'packages/governance/extension-dbt/src',
@@ -797,13 +775,6 @@ function isForbiddenDependency(dependency, owner) {
     dependency.includes('anarchitecture-plugins')
   ) {
     return true;
-  }
-
-  if (owner === '@anarchitects/governance-core') {
-    return (
-      dependency === '@anarchitects/governance-cli' ||
-      /^@anarchitects\/governance-adapter-/.test(dependency)
-    );
   }
 
   if (owner === '@anarchitects/governance-adapter-typescript') {

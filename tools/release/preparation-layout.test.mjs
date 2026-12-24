@@ -107,7 +107,7 @@ test('preparation runs each line in its own checkout and uploads the same output
       root,
       job.steps.find((step) => step.id === 'record').with.path,
     );
-    for (const line of ['standard', 'governance', 'nest12', 'nest11']) {
+    for (const line of ['standard', 'nest12', 'nest11']) {
       const trace = join(root, `${line}.trace`);
       execFileSync('bash', ['-e', '-o', 'pipefail', '-c', freeze.run], {
         cwd: workingDirectory,
@@ -146,7 +146,7 @@ test('preparation runs each line in its own checkout and uploads the same output
         env: {
           ...process.env,
           PATH: `${bin}:${process.env.PATH}`,
-          RELEASE_LINE: 'unknown',
+          RELEASE_LINE: 'governance',
         },
         stdio: 'pipe',
       }),

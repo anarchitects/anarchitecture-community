@@ -140,29 +140,37 @@ test('installed Nx graph admits actual fixture, source, dependency and shared co
   }
 });
 
-test('Cargo inputs select native, binding and downstream npm consumers', () => {
-  const rust = 'governance-core-rust';
-  const binding = 'governance-core-napi';
-  const core = 'packages/governance/core';
-  for (const [file, nativeAffected, bindingAffected] of [
-    [`${core}/rust/src/lib.rs`, true, true],
-    [`${core}/bindings/napi/src/lib.rs`, false, true],
-    [`${core}/src/index.ts`, false, false],
-    ['Cargo.lock', true, true],
-    ['Cargo.toml', true, true],
-    ['rust-toolchain.toml', true, true],
-  ]) {
-    const affected = query(['--affected', `--files=${file}`]);
-    assert.equal(affected.includes(rust), nativeAffected, file);
-    assert.equal(affected.includes(binding), bindingAffected, file);
-    for (const consumer of [
-      'governance-core',
-      'governance-cli',
-      'governance-adapter-typescript',
-    ])
-      assert.ok(affected.includes(consumer), `${file}: ${consumer}`);
-    assert.ok(!affected.includes('editorjs-core'), file);
-  }
+test('Governance consumers use the external Core without a local producer', async () => {
+  const { createProjectGraphAsync } = await import('@nx/devkit');
+  const { nodes, dependencies, externalNodes } =
+    await createProjectGraphAsync();
+  assert.equal(
+    externalNodes['npm:@anarchitects/governance-core'].data.version,
+    '0.4.5',
+  );
+  const support = nodes['governance-core-support'].data;
+  assert.equal(support.root, 'packages/governance/core');
+  assert.deepEqual(Object.keys(support.targets), ['test']);
+  for (const project of [
+    'governance-core',
+    'governance-core-rust',
+    'governance-core-napi',
+  ])
+    assert.ok(!nodes[project], project);
+  for (const project of [
+    'governance-cli',
+    'governance-adapter-typescript',
+    'governance-extension-typescript',
+    'governance-adapter-dbt',
+    'governance-extension-dbt',
+    'governance-runtime-dbt',
+  ])
+    assert.ok(
+      dependencies[project].some(
+        (edge) => edge.target === 'npm:@anarchitects/governance-core',
+      ),
+      project,
+    );
 });
 
 test('complete-family CI retains all proof atoms, cacheable prerequisites and uncached gates', () => {

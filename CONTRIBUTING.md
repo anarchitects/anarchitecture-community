@@ -12,7 +12,7 @@ The current package families are:
 
 - Better Auth TypeORM integration (Auth)
 - Nest Angular SSR integration (SSR)
-- Governance Core, adapters, extensions, CLI, dbt runtime and Python/dbt hosts
+- Governance adapters, extensions, CLI, dbt runtime and Python/dbt hosts using [published Core](packages/governance/core/README.md)
 - Editor.js authoring, tools, uploads and HTML rendering (Visual Composition)
 
 Use the [ownership inventory](OWNERSHIP.md#package-inventory) for exact project and

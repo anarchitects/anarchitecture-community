@@ -176,43 +176,6 @@ export async function readCrate(files, request = fetch) {
   return { missing: [], sha256: crate.sha256 };
 }
 
-// Metadata is derived from the approved, normalized Cargo.toml by audit.py.
-export async function uploadCrate(bytes, metadata, token, request = fetch) {
-  assert.equal(hash(bytes), crate.sha256);
-  assert.equal(metadata.name, crate.name);
-  assert.equal(metadata.vers, crate.version);
-  assert.ok(token, 'Missing protected first-publication credential');
-  const length = (n) => {
-    const size = Buffer.alloc(4);
-    size.writeUInt32LE(n);
-    return size;
-  };
-  const json = Buffer.from(JSON.stringify(metadata));
-  const options = readOptions();
-  const response = await request('https://crates.io/api/v1/crates/new', {
-    ...options,
-    method: 'PUT',
-    headers: {
-      ...options.headers,
-      Authorization: token,
-      'Content-Type': 'application/octet-stream',
-      Accept: 'application/json',
-    },
-    body: Buffer.concat([
-      length(json.length),
-      json,
-      length(bytes.length),
-      bytes,
-    ]),
-  });
-  assert.equal(
-    response.status,
-    200,
-    'Cargo upload unconfirmed; reconcile before retry',
-  );
-  assert.ok(!(await response.json()).errors, 'Cargo rejected publication');
-}
-
 const verifyBundle = (bundle, policy) => {
   const cli = realpathSync(
     execFileSync('which', ['npm'], { encoding: 'utf8' }).trim(),

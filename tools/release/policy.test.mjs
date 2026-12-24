@@ -40,7 +40,8 @@ test('every allowed type has an explicit mapping; drift and version plans fail',
   const g = {
     nodes: Object.fromEntries(config.release.projects.map((p) => [p, {}])),
   };
-  assert.equal(validateConfiguration(config, g).length, 21);
+  assert.equal(validateConfiguration(config, g).length, 20);
+  assert.ok(!config.release.projects.includes('governance-core'));
   config.release.version.adjustSemverBumpsForZeroMajorVersion = false;
   assert.throws(() => validateConfiguration(config, g), /zero-major/);
   config.release.version.adjustSemverBumpsForZeroMajorVersion = true;

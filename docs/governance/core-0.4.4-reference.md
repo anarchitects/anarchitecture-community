@@ -1,5 +1,7 @@
 # Governance Core 0.4.4 behavior reference
 
+**Historical record.** Run these checks only in the [original snapshot](https://github.com/anarchitects/anarchitecture-community/tree/9285dc5d9a8e96aa9554b7a58e82225b6163e37b). For current use see [Core support](../../packages/governance/core/README.md).
+
 The reference implementation is the JavaScript and declarations shipped in
 `@anarchitects/governance-core@0.4.4`. Its npm `gitHead` matches the
 `governance-core@0.4.4` release tag. The downloaded archive matched npm's
@@ -7,7 +9,7 @@ SHA-512. Community source and consumers were inspected at `d812b763` for the
 concurrent architecture-governance work. Between the release commit and that
 revision, the Core package changed Nx test and TypeScript configuration only.
 Use a new fixture version for separately accepted contract evolution.
-[Release and source identities](../../packages/governance/core/tests/conformance/v1/release.json)
+[Release and source identities](https://github.com/anarchitects/anarchitecture-community/blob/9285dc5d9a8e96aa9554b7a58e82225b6163e37b/packages/governance/core/tests/conformance/v1/release.json)
 
 ## Replay the reference
 
@@ -31,7 +33,7 @@ snapshot and handoff cases. Five cases exercise host registration and capabiliti
 
 ## Public surface and migration boundary
 
-The [export inventory](../../packages/governance/core/tests/conformance/v1/exports.json)
+The [export inventory](https://github.com/anarchitects/anarchitecture-community/blob/9285dc5d9a8e96aa9554b7a58e82225b6163e37b/packages/governance/core/tests/conformance/v1/exports.json)
 lists every root name grouped by its defining declaration file. The groups are
 lookup keys for the table below. Consumers import from the package root.
 `values` lists the 120 runtime exports, including classes usable as types.
@@ -65,7 +67,7 @@ covers any proposed change of that ownership or dependency.
 
 ## Reading the conformance cases
 
-Each [v1 case](../../packages/governance/core/tests/conformance/v1/cases.json)
+Each [v1 case](https://github.com/anarchitects/anarchitecture-community/blob/9285dc5d9a8e96aa9554b7a58e82225b6163e37b/packages/governance/core/tests/conformance/v1/cases.json)
 has a stable ID, an operation, positional JSON arguments and either an expected
 JSON value or an error. Compare arrays in order, retain explicit nulls, and
 compare object members by name. JavaScript properties with value `undefined`

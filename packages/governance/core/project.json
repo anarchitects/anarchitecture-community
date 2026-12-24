@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "governance-core-support",
+  "targets": {
+    "test": {
+      "inputs": ["default"],
+      "command": "test -s packages/governance/core/README.md && test ! -e packages/governance/core/package.json"
+    }
+  },
+  "metadata": {
+    "description": "Documentation only. Preserves the support link in published Governance Core packages."
+  }
+}

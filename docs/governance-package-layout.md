@@ -7,9 +7,9 @@ Target state only. The physical package split described here may not exist yet. 
 
 ## Repository Ownership
 
-`anarchitects/anarchitecture-community` owns the platform-independent Governance ecosystem:
+[Governance Foundation](https://github.com/anarchitects/anarchitecture-governance) owns the Core source.
+Community consumes [published Core](../packages/governance/core/README.md) and maintains these integrations.
 
-- `@anarchitects/governance-core`
 - `@anarchitects/governance-cli`
 - `@anarchitects/governance-adapter-typescript`
 - `@anarchitects/governance-extension-*`
@@ -29,7 +29,7 @@ This repository currently organizes packages under `packages/<domain>/<package>`
 packages/
   governance/
     core/
-      package: @anarchitects/governance-core
+      README.md (public support)
     cli/
       package: @anarchitects/governance-cli
     adapters/
@@ -40,7 +40,7 @@ packages/
         package pattern: @anarchitects/governance-extension-*
 ```
 
-This target layout only defines `core`, `cli`, the TypeScript adapter, and platform-independent extensions. It does not define additional adapter families yet.
+This target layout only defines `cli`, the TypeScript adapter, and platform-independent extensions. It does not define additional adapter families yet.
 
 Within the current Nx and Yarn workspace, concrete package roots should still follow the repository's existing `packages/*/*` convention. See `docs/governance-package-conventions.md` for the workspace-specific packaging rules.
 

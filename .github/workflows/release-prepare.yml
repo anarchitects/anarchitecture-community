@@ -10,7 +10,7 @@ on:
         description: Approved source line (standard excludes SSR)
         type: choice
         default: standard
-        options: [standard, governance, nest11, nest12]
+        options: [standard, nest11, nest12]
       source_commit:
         description: Exact protected maintenance head SHA (Nest 11 only)
         type: string
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   prepare:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
-    runs-on: ${{ inputs.line == 'governance' && 'macos-15' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: controller
@@ -49,18 +49,13 @@ jobs:
       - run: corepack enable
       - uses: actions/setup-node@v6
         with:
-          node-version: ${{ inputs.line == 'governance' && '24.24.0' || '24.22.3' }}
+          node-version: '24.22.3'
           cache: yarn
           cache-dependency-path: controller/yarn.lock
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
-      - name: Fetch locked dependencies for the Governance Cargo checks
-        if: inputs.line == 'governance'
-        run: |
-          rustup toolchain install 1.100.1 --profile minimal
-          cargo fetch --locked
       - run: yarn install --immutable
       - name: Install Chromium for SSR consumer certification
         if: inputs.line == 'nest11' || inputs.line == 'nest12'
@@ -86,7 +81,7 @@ jobs:
               node ../controller/tools/release/prepare.mjs freeze --line=nest11 --out=../release-payload
               ;;
             nest12) yarn nx run @anarchitecture-community/source:freeze-release-record --line=nest12 --out=../release-payload ;;
-            standard|governance) yarn nx run @anarchitecture-community/source:freeze-release-record --out=../release-payload ;;
+            standard) yarn nx run @anarchitecture-community/source:freeze-release-record --out=../release-payload ;;
             *) exit 1 ;;
           esac
         env:

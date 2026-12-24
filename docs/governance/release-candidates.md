@@ -1,5 +1,7 @@
 # Governance Core release candidates
 
+**Historical record.** Run these checks only in the [original snapshot](https://github.com/anarchitects/anarchitecture-community/tree/9285dc5d9a8e96aa9554b7a58e82225b6163e37b). For current use see [Core support](../../packages/governance/core/README.md).
+
 The first Cargo and Rust-backed npm candidates use the Governance implementation
 at [the #833 merge](https://github.com/anarchitects/anarchitecture-community/commit/38ff78504c96c4f3eb377e4929ba48ae80c28ada).
 The npm input is the archive qualified in [#807](https://github.com/anarchitects/anarchitecture-community/issues/807).

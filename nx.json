@@ -3,14 +3,6 @@
   "analytics": true,
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
-    "governanceCargo": [
-      "{workspaceRoot}/Cargo.toml",
-      "{workspaceRoot}/Cargo.lock",
-      "{workspaceRoot}/rust-toolchain.toml",
-      "{workspaceRoot}/tools/governance-cargo/run.py",
-      "{workspaceRoot}/packages/governance/core/rust/Cargo.toml",
-      "{workspaceRoot}/packages/governance/core/bindings/napi/Cargo.toml"
-    ],
     "editorjsBrowser": [
       "{workspaceRoot}/packages/editorjs/html-angular/tools/packed/browser-identity.mjs",
       "{workspaceRoot}/packages/editorjs/html-angular/tools/packed/artifacts.mjs",
@@ -158,7 +150,6 @@
         "packages/governance/adapter-dbt/**/*",
         "packages/governance/adapter-typescript/**/*",
         "packages/governance/cli/**/*",
-        "packages/governance/core/**/*",
         "packages/governance/extension-dbt/**/*",
         "packages/governance/extension-typescript/**/*",
         "packages/governance/runtime-dbt/**/*",
@@ -184,7 +175,6 @@
     "projects": [
       "better-auth-typeorm-adapter",
       "nest-angular-ssr",
-      "governance-core",
       "governance-adapter-dbt",
       "governance-adapter-typescript",
       "governance-extension-dbt",

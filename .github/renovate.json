@@ -17,7 +17,6 @@
     "packages/governance/adapter-dbt/package.json",
     "packages/governance/adapter-typescript/package.json",
     "packages/governance/cli/package.json",
-    "packages/governance/core/package.json",
     "packages/governance/extension-dbt/package.json",
     "packages/governance/extension-typescript/package.json",
     "packages/governance/runtime-dbt/package.json",
