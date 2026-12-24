@@ -327,7 +327,7 @@
   },
   "dependencies": {
     "@anarchitects/editorjs-core": "^0.0.1",
-    "sanitize-html": "2.18.1"
+    "sanitize-html": "2.18.2"
   },
   "devDependencies": {
     "@anarchitects/editorjs-tool-header": "^0.0.1",
