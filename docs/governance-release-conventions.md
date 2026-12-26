@@ -1,7 +1,7 @@
 # Governance Release Conventions
 
-Community releases the CLI and non-Nx integrations. [Governance Foundation](https://github.com/anarchitects/anarchitecture-governance)
-owns the Core release route under the [handoff](https://github.com/anarchitects/anarchitecture-governance/issues/8).
+Community releases non-Nx integrations. [Governance Foundation](https://github.com/anarchitects/anarchitecture-governance)
+owns the [CLI](../packages/governance/cli/README.md) and the Core release route under the [handoff](https://github.com/anarchitects/anarchitecture-governance/issues/8).
 The move requires no release. Keep existing package versions and lockfiles.
 
 ## Governance Release Philosophy
@@ -26,7 +26,7 @@ prerelease. Published history cannot be reset. Full workflow enforcement remains
 ## Cross-Repository Release Sequencing
 
 Use the [published Core](../packages/governance/core/README.md) for canonical contracts.
-Community publishes the CLI and non-Nx integrations independently. Plugins retains
+Community publishes non-Nx integrations independently. Plugins retains
 the Nx integrations and decides when to adopt compatible public versions. Check
 the [consumer matrix](governance/core-consumer-transition.md) before upgrading.
 
@@ -132,7 +132,6 @@ That gate should pass for:
 - `@anarchitects/governance-extension-typescript`
 - `@anarchitects/governance-runtime-dbt`
 - `anarchitecture-dbt-governance`
-- `@anarchitects/governance-cli`
 
 For `anarchitecture-dbt-governance`, release validation should also confirm that
 `packages/governance/host-dbt/src/anarchitecture_dbt_governance/runtime_manifest.json`

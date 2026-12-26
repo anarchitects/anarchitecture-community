@@ -24,16 +24,14 @@ No separate build, test, release, or packaging system should be introduced for G
 
 ## Governance Package Expectations
 
-Use the [published Core](../packages/governance/core/README.md) for shared contracts. Community packages include
+Use the [published Core](../packages/governance/core/README.md) for shared contracts. [Governance Foundation maintains the CLI](../packages/governance/cli/README.md). Community packages include
 
-- `@anarchitects/governance-cli`
 - `@anarchitects/governance-adapter-typescript`
 - `@anarchitects/governance-extension-*`
 
 Within the current workspace, Governance packages should use concrete package roots that still match the existing `packages/*/*` convention. For example:
 
 ```text
-packages/governance/cli
 packages/governance/adapter-typescript
 packages/governance/extension-<name>
 ```

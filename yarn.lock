@@ -171,17 +171,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@anarchitects/governance-cli@workspace:packages/governance/cli":
-  version: 0.0.0-use.local
-  resolution: "@anarchitects/governance-cli@workspace:packages/governance/cli"
-  dependencies:
-    "@anarchitects/governance-core": "npm:^0.4.5"
-    yaml: "npm:^2.8.1"
-  bin:
-    agov: ./dist/bin/agov.js
-  languageName: unknown
-  linkType: soft
-
 "@anarchitects/governance-core@npm:^0.4.5":
   version: 0.4.5
   resolution: "@anarchitects/governance-core@npm:0.4.5"

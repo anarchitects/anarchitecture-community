@@ -298,6 +298,11 @@ export async function planRecord(record, request, service) {
   if (request.action !== 'reconcile') {
     for (const p of record.packages) {
       assert(
+        p.project !== 'governance-cli' &&
+          p.name !== '@anarchitects/governance-cli',
+        'Community CLI release authority retired',
+      );
+      assert(
         !record.governance &&
           p.project !== native.project &&
           p.project !== crate.project &&

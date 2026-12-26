@@ -148,6 +148,9 @@ test('Governance consumers use the external Core without a local producer', asyn
     externalNodes['npm:@anarchitects/governance-core'].data.version,
     '0.4.5',
   );
+  const cli = nodes['governance-cli-support'].data;
+  assert.equal(cli.root, 'packages/governance/cli');
+  assert.deepEqual(Object.keys(cli.targets), ['test']);
   const support = nodes['governance-core-support'].data;
   assert.equal(support.root, 'packages/governance/core');
   assert.deepEqual(Object.keys(support.targets), ['test']);
@@ -155,10 +158,10 @@ test('Governance consumers use the external Core without a local producer', asyn
     'governance-core',
     'governance-core-rust',
     'governance-core-napi',
+    'governance-cli',
   ])
     assert.ok(!nodes[project], project);
   for (const project of [
-    'governance-cli',
     'governance-adapter-typescript',
     'governance-extension-typescript',
     'governance-adapter-dbt',
