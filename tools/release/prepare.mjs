@@ -199,7 +199,6 @@ export function publishClosure(context, project) {
         d.projects.forEach(visit);
       }
     }
-    if (name === 'governance-host-dbt') visit('governance-runtime-dbt');
   };
   visit(project);
   return [...seen].filter((p) => p !== project).sort();

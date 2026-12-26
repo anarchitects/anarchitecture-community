@@ -40,7 +40,19 @@ test('every allowed type has an explicit mapping; drift and version plans fail',
   const g = {
     nodes: Object.fromEntries(config.release.projects.map((p) => [p, {}])),
   };
-  assert.equal(validateConfiguration(config, g).length, 19);
+  assert.equal(validateConfiguration(config, g).length, 18);
+  assert.ok(!config.release.projects.includes('governance-host-dbt'));
+  const host = JSON.parse(
+    readFileSync(
+      new URL(
+        '../../packages/governance/host-dbt/project.json',
+        import.meta.url,
+      ),
+    ),
+  );
+  assert.equal(host.targets['nx-release-publish'], undefined);
+  assert.equal(host.targets.build.options.publish, false);
+  assert.equal(host.release, undefined);
   assert.ok(!config.release.projects.includes('governance-cli'));
   assert.ok(!config.release.projects.includes('governance-core'));
   config.release.version.adjustSemverBumpsForZeroMajorVersion = false;

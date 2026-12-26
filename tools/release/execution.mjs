@@ -298,6 +298,15 @@ export async function planRecord(record, request, service) {
   if (request.action !== 'reconcile') {
     for (const p of record.packages) {
       assert(
+        p.project !== 'governance-host-dbt' &&
+          !(
+            p.channel === 'pypi' &&
+            p.name.toLowerCase().replace(/[-_.]+/g, '-') ===
+              'anarchitecture-dbt-governance'
+          ),
+        'Community dbt host release authority retired',
+      );
+      assert(
         p.project !== 'governance-cli' &&
           p.name !== '@anarchitects/governance-cli',
         'Community CLI release authority retired',

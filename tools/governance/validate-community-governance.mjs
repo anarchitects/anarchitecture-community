@@ -421,8 +421,8 @@ function validateHostRuntimeManifestSync() {
     'governance-host-dbt runtime_manifest.json must pin @anarchitects/governance-runtime-dbt as runtimePackage.',
   );
   assert(
-    hostRuntimeManifest.runtimeVersion === runtimeManifest.version,
-    `governance-host-dbt runtime_manifest.json runtimeVersion must match ${runtimeManifest.name}@${runtimeManifest.version}.`,
+    hostRuntimeManifest.runtimeVersion === '0.1.9',
+    'Keep the Community source host pinned to the rollback runtime 0.1.9.',
   );
 }
 

@@ -1,5 +1,10 @@
 # anarchitecture-dbt-governance
 
+This guide covers the Node-backed Python 0.0.10 release with npm runtime
+0.1.8. The retained Community source uses the 0.1.9 runtime pin. For the
+native host, check [PyPI availability](https://pypi.org/project/anarchitecture-dbt-governance/)
+and follow the [Governance installation guide](https://github.com/anarchitects/anarchitecture-governance/blob/main/packages/governance/host-dbt/README.md).
+
 `anarchitecture-dbt-governance` is a Python CLI for running Anarchitects Governance checks against existing dbt projects. It installs the `dbt-governance` command, runs from a dbt project root or with `--project-dir`, is not a dbt package, is not installed with `dbt deps`, and uses a pinned Node runtime internally.
 
 The CLI reads dbt artifacts, optionally runs `dbt parse` when you allow it, invokes `@anarchitects/governance-runtime-dbt` over a process/JSON boundary, and renders governance output for local use and CI.
@@ -11,17 +16,17 @@ Use a Python package installer, not `dbt deps`.
 `pipx` and `uv tool` are the recommended choices for CLI-style usage:
 
 ```bash
-pipx install anarchitecture-dbt-governance
+pipx install anarchitecture-dbt-governance==0.0.10
 ```
 
 ```bash
-uv tool install anarchitecture-dbt-governance
+uv tool install anarchitecture-dbt-governance==0.0.10
 ```
 
 Use `pip` when you want the CLI inside a project virtualenv or CI environment:
 
 ```bash
-pip install anarchitecture-dbt-governance
+pip install anarchitecture-dbt-governance==0.0.10
 ```
 
 ## Requirements
@@ -31,7 +36,7 @@ pip install anarchitecture-dbt-governance
 - An existing dbt project with `dbt_project.yml`
 - Existing dbt artifacts, or permission to let the host run `dbt parse`
 - Package-manager access to install or verify the pinned runtime package
-  `@anarchitects/governance-runtime-dbt@0.1.0`
+  `@anarchitects/governance-runtime-dbt@0.1.8`
 
 Notes:
 
@@ -99,9 +104,9 @@ install the Python CLI.
 
 ```bash
 # 1. Install the Python CLI
-pipx install anarchitecture-dbt-governance
+pipx install anarchitecture-dbt-governance==0.0.10
 # or:
-uv tool install anarchitecture-dbt-governance
+uv tool install anarchitecture-dbt-governance==0.0.10
 
 # 2. Add the companion dbt package to packages.yml, then install dbt deps
 dbt deps
@@ -214,7 +219,7 @@ The host lifecycle is:
 2. Load `governance.yml` if present, or use host defaults.
 3. Resolve dbt artifact path hints such as `manifest.json` and `catalog.json`.
 4. Use existing artifacts, or optionally run `dbt parse` when `manifest.json` is missing and `--parse` or `host.artifactMode: use-existing-or-parse` allows it.
-5. Verify or install the pinned runtime package `@anarchitects/governance-runtime-dbt@0.1.0`.
+5. Verify or install the pinned runtime package `@anarchitects/governance-runtime-dbt@0.1.8`.
 6. Invoke `dbt-governance-runtime` through a process/JSON boundary.
 7. Render human output to stdout, machine-readable JSON to stdout, or write JSON/markdown reports.
 8. Map the result to deterministic exit codes.
@@ -887,7 +892,7 @@ jobs:
           node-version: '22'
 
       - name: Install dbt Governance host
-        run: pip install anarchitecture-dbt-governance
+        run: pip install anarchitecture-dbt-governance==0.0.10
 
       - name: Install dbt dependencies if needed
         run: dbt deps

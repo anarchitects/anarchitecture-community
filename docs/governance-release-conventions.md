@@ -131,12 +131,11 @@ That gate should pass for:
 - `@anarchitects/governance-extension-dbt`
 - `@anarchitects/governance-extension-typescript`
 - `@anarchitects/governance-runtime-dbt`
-- `anarchitecture-dbt-governance`
 
-For `anarchitecture-dbt-governance`, release validation should also confirm that
-`packages/governance/host-dbt/src/anarchitecture_dbt_governance/runtime_manifest.json`
-remains aligned with the released `@anarchitects/governance-runtime-dbt`
-version.
+The Python host stays buildable and tested for rollback. Its source pin
+remains at npm runtime 0.1.9 independently of later npm releases. The
+published Python 0.0.10 uses runtime 0.1.8. Community no longer selects
+the host for versioning or publication. See the [publisher handoff](release-execution.md).
 
 Representative release-gate scans:
 

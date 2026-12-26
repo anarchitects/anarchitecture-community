@@ -88,6 +88,35 @@ test('standard records cannot restore Core or CLI release authority at a new ver
   }
 });
 
+test('retained records cannot release or publish the Community Python host', async () => {
+  for (const [project, name] of [
+    ['governance-host-dbt', 'renamed'],
+    ['renamed', 'anarchitecture-dbt-governance'],
+    ['renamed', 'Anarchitecture_Dbt.Governance'],
+  ]) {
+    const p = {
+      ...pkg(project),
+      name,
+      channel: 'pypi',
+      files: ['host.whl', 'host.tar.gz'].map((name) => ({
+        name,
+        size: 1,
+        sha256: digest,
+      })),
+    };
+    for (const action of ['release', 'publish', 'channel']) {
+      await assert.rejects(
+        executeRecord(
+          { ...record(), packages: [p] },
+          { ...request, action, tag: p.tag },
+          {},
+        ),
+        /dbt host release authority retired/,
+      );
+    }
+  }
+});
+
 test('pre-preview builds reject empty, unknown and cross-line request scopes', () => {
   const context = { projects: ['sample', 'nest-angular-ssr'] };
   let builds = 0;
@@ -490,22 +519,15 @@ test('release body binds event forwarding to immutable artifact and candidate', 
   });
   assert.throws(() => parseReleaseBody('random tag'));
 });
-test('publication closure includes implicit Nx publish dependencies and the Python runtime hook', () => {
+test('publication closure keeps implicit Nx dependencies and excludes the retired Python host', () => {
   const graph = {
     nodes: {},
     dependencies: {
       host: [{ target: 'core' }],
       core: [],
-      'governance-host-dbt': [],
-      'governance-runtime-dbt': [],
     },
   };
-  for (const name of [
-    'host',
-    'core',
-    'governance-host-dbt',
-    'governance-runtime-dbt',
-  ])
+  for (const name of ['host', 'core'])
     graph.nodes[name] = {
       data: {
         targets: {
@@ -515,9 +537,7 @@ test('publication closure includes implicit Nx publish dependencies and the Pyth
     };
   const context = { graph, projects: Object.keys(graph.nodes) };
   assert.deepEqual(publishClosure(context, 'host'), ['core']);
-  assert.deepEqual(publishClosure(context, 'governance-host-dbt'), [
-    'governance-runtime-dbt',
-  ]);
+  assert.throws(() => selectedProjects(context, 'governance-host-dbt'));
   assert.throws(() => selectedProjects(context, 'host;echo bad'));
   assert.throws(() => selectedProjects(context, 'host,host'));
   assert.ok(
