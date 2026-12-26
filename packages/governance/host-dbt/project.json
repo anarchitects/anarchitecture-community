@@ -4,11 +4,6 @@
   "projectType": "library",
   "root": "packages/governance/host-dbt",
   "sourceRoot": "packages/governance/host-dbt/src/anarchitecture_dbt_governance",
-  "release": {
-    "version": {
-      "versionActions": "tools/release/governance-host-dbt-version-actions.cjs"
-    }
-  },
   "targets": {
     "lock": {
       "executor": "@nxlv/python:lock",
@@ -37,7 +32,7 @@
       "outputs": ["{projectRoot}/dist"],
       "options": {
         "outputPath": "{projectRoot}/dist",
-        "publish": true,
+        "publish": false,
         "lockedVersions": true,
         "bundleLocalDependencies": true
       },
@@ -89,19 +84,6 @@
         "verbose": false,
         "debug": false
       }
-    },
-    "nx-release-publish": {
-      "executor": "nx:run-commands",
-      "dependsOn": ["build"],
-      "options": {
-        "command": "node tools/release/publish-governance-host-dbt.cjs",
-        "cwd": "{workspaceRoot}",
-        "forwardAllArgs": true,
-        "env": {
-          "UV_CACHE_DIR": ".cache/uv"
-        }
-      },
-      "outputs": []
     }
   },
   "tags": [

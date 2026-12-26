@@ -1,5 +1,13 @@
 # Owner-authorized release execution
 
+Community no longer releases `governance-host-dbt` or publishes
+`anarchitecture-dbt-governance`. Existing records cannot restore this
+authority. Preserve the Python package, version history and rollback.
+Before enabling [Governance publication](https://github.com/anarchitects/anarchitecture-governance/blob/main/docs/host-releases.md),
+the owner must confirm that no Community release is pending, remove the
+Community trusted publisher for this PyPI project and verify a single active
+publisher. Do not change the shared Community environment or other packages.
+
 For current settings, completed credential cutover and Johan's durable archive
 arrangement, see the [16 November completion review](release-cutover-2026-11-16.md).
 Credential migration and legacy publisher retirement are complete. The activation
@@ -59,8 +67,8 @@ both lines have published exact-byte evidence linked in the completion review.
    retained in `.release/request.json` under `changelogs`, alongside the version
    and compatibility evidence. The command does not stage, commit, tag, push, create a
    GitHub Release or publish. Existing build/version actions execute without
-   publication credentials. Review the resulting diff, including the Python
-   runtime manifest hook and dependent version changes; sign and submit it through
+   publication credentials. Review the resulting diff, including dependent
+   version changes. Sign and submit it through
    normal main protection. Use all affected project scopes in its Conventional
    Commit title. Obtain any required permission for the PR's normal CI run.
 
@@ -156,8 +164,8 @@ this publishing approval. Old tag workflows must not be used for recovery.
 The execution job publishes the retained npm `.tgz` with scripts disabled and
 provenance, or only missing approved Python wheel/sdist files using mandatory OIDC.
 It never runs Nx publication dependencies under a publishing credential. It instead
-verifies every required dependency's published archive bytes, including the Python
-host's dbt runtime. Publish prerequisites first. A dependent request that arrives
+verifies every required dependency's published archive bytes.
+Publish prerequisites first. A dependent request that arrives
 too early fails before upload and needs a new dispatch after its prerequisite;
 GitHub event ordering is not assumed. dbt distribution is its verified Git tag and
 subdirectory, not an uploaded release asset.

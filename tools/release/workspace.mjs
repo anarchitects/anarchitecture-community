@@ -56,15 +56,6 @@ export function identity(context, project) {
       version: manifest.version,
     };
   }
-  if (project === 'governance-host-dbt') {
-    const manifest = python('pyproject', join(root, 'pyproject.toml'));
-    return {
-      project,
-      channel: 'pypi',
-      ...manifest,
-      name: pythonName(manifest.name),
-    };
-  }
   if (project === 'governance-dbt-package') {
     const manifest = yaml.parse(
       readFileSync(join(root, 'dbt_project.yml'), 'utf8'),

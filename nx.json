@@ -180,7 +180,6 @@
       "governance-extension-typescript",
       "governance-dbt-package",
       "governance-runtime-dbt",
-      "governance-host-dbt",
       "editorjs-core",
       "editorjs-angular",
       "editorjs-tool-paragraph",
