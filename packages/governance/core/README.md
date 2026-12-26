@@ -2,7 +2,7 @@
 
 [Governance Foundation](https://github.com/anarchitects/anarchitecture-governance) is the home of Core.
 Community consumes the published packages and maintains the
-[CLI and integrations](../../../docs/governance/core-consumer-transition.md).
+[non-Nx integrations](../../../docs/governance/core-consumer-transition.md).
 This directory preserves the support link in previously published packages.
 See the [handoff record](https://github.com/anarchitects/anarchitecture-governance/issues/8) for the effective revision and rollback plan.
 
@@ -15,5 +15,5 @@ For installation and runtime details, see the released instructions for
 [npm 0.4.5](https://github.com/anarchitects/anarchitecture-community/blob/e7c81fe195cdbbb227379e06fc5581461c3083d0/packages/governance/core/README.md)
 and [Rust 0.0.1](https://docs.rs/anarchitects-governance-core/0.0.1/anarchitects_governance_core/).
 Report [Core issues](https://github.com/anarchitects/anarchitecture-governance/issues) in Governance Foundation.
-Use the [Community tracker](https://github.com/anarchitects/anarchitecture-community/issues) for the CLI and integrations. Existing reports remain valid.
+Use the [Community tracker](https://github.com/anarchitects/anarchitecture-community/issues) for the non-Nx integrations. Existing reports remain valid.
 Keep private information out of public reports.

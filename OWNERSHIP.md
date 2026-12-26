@@ -32,12 +32,13 @@ technical-maintainer role nor repository access alone grants release authority.
 
 ## Package inventory
 
-Johan retains Governance capability ownership. Community maintains the CLI,
+Johan retains Governance capability ownership. Community maintains
 non-Nx adapters and extensions, dbt runtime and hosts. Community no longer
 develops or publishes Core. [Governance Foundation](https://github.com/anarchitects/anarchitecture-governance)
 is the sole destination for Core development and release decisions under the
 [handoff](https://github.com/anarchitects/anarchitecture-governance/issues/8).
-Publishing stays disabled pending the [production controls](https://github.com/anarchitects/anarchitecture-governance/issues/25).
+The [CLI handoff](packages/governance/cli/README.md) also moves CLI development and release decisions to Governance.
+Core publishing stays disabled pending the [production controls](https://github.com/anarchitects/anarchitecture-governance/issues/25).
 See [Core support](packages/governance/core/README.md) and the
 [consumer transition](docs/governance/core-consumer-transition.md).
 
@@ -56,7 +57,6 @@ domain-aligned release group or move its implementation out of Community.
 | `governance-extension-typescript` | `@anarchitects/governance-extension-typescript` | Governance in Community         | Johan |
 | `governance-extension-dbt`        | `@anarchitects/governance-extension-dbt`        | Governance in Community         | Johan |
 | `governance-runtime-dbt`          | `@anarchitects/governance-runtime-dbt`          | Governance in Community         | Johan |
-| `governance-cli`                  | `@anarchitects/governance-cli`                  | Governance in Community         | Johan |
 | `governance-host-dbt`             | `anarchitecture-dbt-governance` (Python)        | Governance in Community         | Johan |
 | `governance-dbt-package`          | `anarchitects_governance` (dbt)                 | Governance in Community         | Johan |
 | `editorjs-core`                   | `@anarchitects/editorjs-core`                   | Visual Composition in Community | Johan |

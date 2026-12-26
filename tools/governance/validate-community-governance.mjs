@@ -159,27 +159,6 @@ const packages = [
       'relations',
     ],
   },
-  {
-    projectName: 'governance-cli',
-    packageName: '@anarchitects/governance-cli',
-    root: join(workspaceRoot, 'packages/governance/cli'),
-    sourceIndexPath: join(
-      workspaceRoot,
-      'packages/governance/cli/src/index.ts',
-    ),
-    readmePath: join(workspaceRoot, 'packages/governance/cli/README.md'),
-    allowedGovernanceDeps: ['@anarchitects/governance-core'],
-    requiredReadmeTerms: [
-      '@anarchitects/governance-cli',
-      'runAgovCheck',
-      'AgovCheckOptions',
-      'AgovCheckResult',
-      'agov',
-      '@anarchitects/governance-core',
-      'nodes',
-      'relations',
-    ],
-  },
 ];
 
 const commands = {
@@ -291,26 +270,6 @@ function validatePrerequisites() {
       'packages/governance/extension-typescript/src/index.ts',
     ),
   );
-  assertExists(join(workspaceRoot, 'packages/governance/cli/src/check.ts'));
-
-  const cliManifest = readJson(
-    join(workspaceRoot, 'packages/governance/cli/package.json'),
-  );
-  const cliSource = readFileSync(
-    join(workspaceRoot, 'packages/governance/cli/src/agov.ts'),
-    'utf8',
-  );
-
-  assert(
-    !hasDependency(cliManifest, '@anarchitects/governance-adapter-typescript'),
-    'Governance CLI must not depend on @anarchitects/governance-adapter-typescript.',
-  );
-  assert(
-    !/from ['"]@anarchitects\/governance-adapter-typescript(?:\/|['"])/.test(
-      cliSource,
-    ),
-    'Governance CLI must not import @anarchitects/governance-adapter-typescript.',
-  );
 }
 
 function validateManifests() {
@@ -402,24 +361,6 @@ function validateReadmes() {
       `${pkg.packageName} README must include a Public API section.`,
     );
   }
-
-  const cliReadme = readFileSync(
-    join(workspaceRoot, 'packages/governance/cli/README.md'),
-    'utf8',
-  );
-
-  assert(
-    !/depends on\s+`?@anarchitects\/governance-adapter-typescript`?/i.test(
-      cliReadme,
-    ),
-    'Governance CLI README must not document @anarchitects/governance-adapter-typescript as a direct CLI dependency.',
-  );
-  assert(
-    !/(yarn|npm|pnpm).+@anarchitects\/governance-adapter-typescript/i.test(
-      cliReadme,
-    ),
-    'Governance CLI README must not instruct users to install @anarchitects/governance-adapter-typescript as a CLI dependency.',
-  );
 }
 
 function validateAdrLinks() {
@@ -509,7 +450,6 @@ function validateSourceBoundaries() {
   validateDbtExtensionSourceBoundaries();
   validateTypeScriptExtensionSourceBoundaries();
   validateDbtRuntimeSourceBoundaries();
-  validateCliSourceBoundaries();
 }
 
 function validateAdapterSourceBoundaries() {
@@ -610,23 +550,6 @@ function validateDbtRuntimeSourceBoundaries() {
   validateSourceFiles(sourceRoot, forbiddenPatterns, 'Governance dbt runtime');
 }
 
-function validateCliSourceBoundaries() {
-  const sourceRoot = join(workspaceRoot, 'packages/governance/cli/src');
-  const forbiddenPatterns = [
-    /from ['"]@anarchitects\/governance-adapter-[^'"]+(?:\/|['"])/,
-    /from ['"]@nx\//,
-    /from ['"]nx['"]/,
-    /anarchitecture-plugins/,
-    /@anarchitects\/governance-core\//,
-    /tsconfig\.json/,
-    /tsconfig\.base\.json/,
-    /conventional source folders/,
-    /package\.json declares a TypeScript dependency/,
-  ];
-
-  validateSourceFiles(sourceRoot, forbiddenPatterns, 'Governance CLI');
-}
-
 function validateSourceFiles(sourceRoot, forbiddenPatterns, label) {
   for (const filePath of collectImplementationFiles(sourceRoot)) {
     const source = readFileSync(filePath, 'utf8');
@@ -647,7 +570,6 @@ function validateCanonicalContractScans() {
     'packages/governance/extension-dbt/src',
     'packages/governance/extension-typescript/src',
     'packages/governance/runtime-dbt/src',
-    'packages/governance/cli/src',
   ].map((relative) => join(workspaceRoot, relative));
   const forbiddenPatterns = [
     /GovernanceProjectInput|GovernanceDependencyInput|GovernanceProject|GovernanceDependency|GovernanceCompatibilityWorkspace/,
@@ -709,29 +631,6 @@ async function validatePackedArtifacts() {
       `${pkg.packageName} tarball must include dist/index.d.ts.`,
     );
 
-    if (pkg.packageName === '@anarchitects/governance-cli') {
-      const manifest = readJson(join(pkg.root, 'package.json'));
-      const binPath = manifest.bin?.agov;
-
-      assert(
-        binPath === './dist/bin/agov.js',
-        'Governance CLI must expose agov at ./dist/bin/agov.js.',
-      );
-      assert(
-        packedFiles.includes('dist/bin/agov.js'),
-        'Governance CLI tarball must include dist/bin/agov.js.',
-      );
-
-      const builtBinPath = join(pkg.root, 'dist/bin/agov.js');
-      assertExists(builtBinPath);
-
-      const builtBin = readFileSync(builtBinPath, 'utf8');
-      assert(
-        builtBin.startsWith('#!/usr/bin/env node'),
-        'Governance CLI built agov executable must preserve the node shebang.',
-      );
-    }
-
     for (const packedFile of packedFiles) {
       assert(
         packedFile === 'README.md' ||
@@ -785,15 +684,7 @@ function isForbiddenDependency(dependency, owner) {
     return dependency === '@anarchitects/governance-cli';
   }
 
-  if (owner === '@anarchitects/governance-cli') {
-    return /^@anarchitects\/governance-adapter-/.test(dependency);
-  }
-
   return false;
-}
-
-function hasDependency(manifest, dependencyName) {
-  return collectDependencies(manifest).has(dependencyName);
 }
 
 function collectDependencies(manifest) {

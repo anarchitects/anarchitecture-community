@@ -10,9 +10,6 @@
       "path": "./packages/better-auth/typeorm-adapter"
     },
     {
-      "path": "./packages/governance/cli"
-    },
-    {
       "path": "./packages/governance/adapter-typescript"
     },
     {

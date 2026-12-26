@@ -6,7 +6,6 @@ export default defineConfig({
       './packages/better-auth/typeorm-adapter/vite.config.mts',
       './packages/governance/adapter-dbt/vite.config.mts',
       './packages/governance/adapter-typescript/vite.config.mts',
-      './packages/governance/cli/vite.config.mts',
       './packages/governance/extension-dbt/vite.config.mts',
       './packages/governance/extension-typescript/vite.config.mts',
       './packages/governance/runtime-dbt/vite.config.mts',

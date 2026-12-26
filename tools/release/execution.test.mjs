@@ -68,11 +68,15 @@ const record = () => ({
 });
 const request = { action: 'release', digest, artifactId: 42 };
 
-test('standard records cannot restore Core release authority at a new version', async () => {
-  for (const project of ['governance-core', 'governance-core-rust']) {
+test('standard records cannot restore Core or CLI release authority at a new version', async () => {
+  for (const project of [
+    'governance-core',
+    'governance-core-rust',
+    'governance-cli',
+  ]) {
     const input = record();
     const rejection =
-      project === 'governance-core'
+      project !== 'governance-core-rust'
         ? /authority retired/
         : /Missing approved Governance handoff/;
     input.packages = [pkg(project)];

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "governance-cli-support",
+  "targets": {
+    "test": {
+      "inputs": ["default"],
+      "command": "test -s packages/governance/cli/README.md && test ! -e packages/governance/cli/package.json"
+    }
+  },
+  "metadata": {
+    "description": "Documentation only. Preserves the support link in published Governance CLI packages."
+  }
+}
